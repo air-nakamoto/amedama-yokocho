@@ -6,7 +6,7 @@
 
 ## 遊び方
 
-`index.html` をブラウザで開くだけで遊べます。インストール不要です。
+ブラウザで **https://air-nakamoto.github.io/amedama-yokocho/** を開くと遊べます。`index.html` をダウンロードしてブラウザで開いても遊べます。インストールは不要です。
 
 - となりのあめ玉をスワイプ（またはタップ2回）で入れ替え、縦横に3つ以上並べると消えます。
 - 4つ一直線で包み紙あめ、L字・T字でリボンあめ、5つ以上一直線でチョコ玉ができます。
@@ -30,4 +30,4 @@
 
 ## 公開・検証状況
 
-GitHubリポジトリは公開。ゲームはGitHub Pages（予定URL：https://air-nakamoto.github.io/amedama-yokocho/ ）で公開する方針で、2026-12-05時点で公開は未確認です。mainにはv2_13以降の未リリースの変更（トップ画面など）が入っています。詳細は [CHANGELOG.md](CHANGELOG.md)。v2_13の全24面通し、エンドレス切替、音と実機表示の網羅的検証は未完了です。
+GitHubリポジトリは公開。ゲームは GitHub Pages で公開しています：**https://air-nakamoto.github.io/amedama-yokocho/** （2026-12-05公開。mainの内容が自動で反映されます）。mainにはv2_13以降の未リリースの変更（トップ画面など）が入っています。詳細は [CHANGELOG.md](CHANGELOG.md)。v2_13の全24面通し、エンドレス切替、音と実機表示の網羅的検証は未完了です。
