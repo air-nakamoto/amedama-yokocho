@@ -245,7 +245,7 @@ const AREAS=[['はじまりの駄菓子屋','ame','yokocho'],['ぷにぷに動�
 const target=()=>Math.round(900*(mode==='quest'?1.12:1.32)**(level-1)/50)*50;
 // ===== ローグライク：強化とどうぐ =====
 const CNAME=['いちご','レモン','もも','ソーダ','メロン','ぶどう'];
-const RAR=[{n:'良き',c:'#4aa3ff'},{n:'うれしい',c:'#b45cff'},{n:'すごい！',c:'#ff8a00'}];
+const RAR=[{n:'よき',c:'#4aa3ff'},{n:'うれしい',c:'#b45cff'},{n:'すごい！',c:'#ff8a00'}];
 const badge=(txt,col)=>`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="${col}"/><circle cx="50" cy="50" r="36" fill="none" stroke="#fff" stroke-width="3" opacity=".5"/><text x="50" y="${txt.length>2?60:64}" text-anchor="middle" font-size="${txt.length>2?28:36}" font-weight="800" fill="#fff" font-family="M PLUS Rounded 1c,sans-serif">${txt}</text></svg>`;
 const CARDS=[
   {id:'moves',r:0,max:5,name:'おかわり手数',desc:'毎レベルの手数 +3',ic:()=>badge('+3','#2fd39a')},
