@@ -42,8 +42,40 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 :root[data-area=final] .pop{font-family:Georgia,"Yu Mincho",serif;font-weight:700;color:#f9d5d7;text-shadow:0 2px #791c35,0 0 12px #e23857;letter-spacing:.06em}
 :root[data-area=final] .pop.big{color:#fff0e5;text-shadow:0 3px #7c1930,0 0 22px #fa355e}
 .pop{max-width:96%;text-align:center}
+</style>
+<style>
+/* トップ画面：駄菓子屋の店先。日よけの下に看板娘とメニュー */
+body.attop .wrap{display:none}
+#top{display:none;position:relative;min-height:100vh;min-height:100dvh;overflow:hidden;place-items:center;padding:104px 16px 40px;background:radial-gradient(120% 80% at 50% 0%,light-dark(#fff6f8,#3a1a2b),var(--bg) 70%)}
+body.attop #top{display:grid}
+.awn{position:absolute;left:0;right:0;top:0;height:62px;background:repeating-linear-gradient(90deg,var(--acc) 0 44px,#fff7f9 44px 88px);filter:drop-shadow(0 6px 6px #5a1a2a33);z-index:1}
+.awn::after{content:"";position:absolute;left:0;right:0;bottom:-21px;height:22px;background:radial-gradient(circle at 22px 0,var(--acc) 21px,transparent 22px) 0 0/88px 22px repeat-x,radial-gradient(circle at 66px 0,#fff7f9 21px,transparent 22px) 0 0/88px 22px repeat-x}
+.fl{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);overflow:visible;animation:bob 4.2s ease-in-out var(--d) infinite}
+@keyframes bob{50%{transform:translateY(-12px) rotate(8deg)}}
+.tin{position:relative;z-index:2;display:grid;justify-items:center;gap:14px;text-align:center;width:min(100%,560px)}
+.ttl{font:400 clamp(44px,12vw,80px)/1.05 "Mochiy Pop One",sans-serif;color:var(--acc);margin:0;text-shadow:0 4px 0 light-dark(#fff,#2a1220),0 9px 0 #c2185b33;text-wrap:balance}
+.tsub{margin:-4px 0 0;color:var(--sub);font-size:15px;text-wrap:balance}
+.tgirl{display:flex;align-items:flex-end;justify-content:center;gap:4px}
+.tgirl img{width:168px;height:168px;object-fit:contain;image-rendering:pixelated;transform-origin:50% 95%;animation:idleGirl 2.4s ease-in-out infinite}
+.bub{margin:0 0 84px;background:var(--card);border-radius:16px 16px 16px 4px;padding:10px 14px;font-size:14px;line-height:1.5;text-align:left;box-shadow:0 6px 18px -10px #5a1a2a55}
+.tap{min-height:56px;padding:0 34px;font-size:18px;animation:tapP 1.8s ease-in-out infinite}
+@keyframes tapP{50%{transform:scale(1.04);box-shadow:0 0 0 8px #ff3d6e22}}
+.tmenu{display:grid;gap:10px;width:min(100%,320px)}
+.tmenu[hidden]{display:none}
+.tmenu button{min-height:58px;font-size:18px;display:grid;place-content:center;line-height:1.25}
+.tmenu small{font-size:12px;font-weight:500;opacity:.85}
+.tmenu button:disabled{opacity:.5;cursor:default}
+.trow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.trow button{min-height:48px;font-size:16px}
+.tpanel{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:#2a0f1acc;padding:16px}
+.tpanel[hidden]{display:none}
+.tpin{background:var(--card);color:var(--ink);border-radius:20px;padding:20px;width:min(100%,460px);max-height:calc(100% - 32px);overflow:auto;text-align:left}
+.tpin h2{font:400 24px/1.2 "Mochiy Pop One",sans-serif;margin:0 0 14px;color:var(--acc)}
+#tpX{margin-top:16px;width:100%}
+.tpin .note{margin:10px 0 0}
+@media(max-width:600px){.fl.lo{display:none}.fl{opacity:.45;width:calc(var(--s)*.7);height:calc(var(--s)*.7)}.tgirl img{width:136px;height:136px}.bub{margin-bottom:64px}}
 </style></head>
-<body>
+<body class="attop">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <defs>
 <radialGradient id="g0" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff8a95"/><stop offset=".6" stop-color="#f0253f"/><stop offset="1" stop-color="#a50f28"/></radialGradient>
@@ -88,9 +120,25 @@ header p{margin:0;color:var(--sub);font-size:15px}
 .game{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:clamp(16px,3vw,32px);align-items:start}
 @media(max-width:760px){.game{grid-template-columns:minmax(0,1fr)}}
 </style>
+<section id="top" aria-label="トップ画面">
+ <div class="awn" aria-hidden="true"></div>
+ <div aria-hidden="true"><svg class="fl" style="--x:6%;--y:20%;--s:56px;--d:0s" viewBox="0 0 100 100"><use href="#s0"/></svg><svg class="fl lo" style="--x:12%;--y:62%;--s:44px;--d:-1.2s" viewBox="0 0 100 100"><use href="#s2"/></svg><svg class="fl lo" style="--x:4%;--y:84%;--s:50px;--d:-2.4s" viewBox="0 0 100 100"><use href="#s4"/></svg><svg class="fl" style="--x:86%;--y:18%;--s:52px;--d:-.6s" viewBox="0 0 100 100"><use href="#s1"/></svg><svg class="fl lo" style="--x:90%;--y:56%;--s:46px;--d:-1.8s" viewBox="0 0 100 100"><use href="#s3"/></svg><svg class="fl lo" style="--x:84%;--y:80%;--s:54px;--d:-3s" viewBox="0 0 100 100"><use href="#s5"/></svg></div>
+ <div class="tin">
+  <h1 class="ttl">あめだま横丁</h1>
+  <p class="tsub">同じあめ玉を3つ以上そろえて消す、落ちものパズル</p>
+  <div class="tgirl"><img id="tImg" alt="駄菓子屋の看板娘"><p class="bub">いらっしゃい！<br>あめ玉をそろえてね♪</p></div>
+  <button id="tapStart" class="tap">タップしてはじめる</button>
+  <nav id="tMenu" class="tmenu" aria-label="メニュー" hidden>
+   <button id="tQuest">クエスト<small>全24ステージ</small></button>
+   <button id="tEndless" class="ghost" disabled>エンドレス<small>クエスト全クリアで解放</small></button>
+   <div class="trow"><button id="tHow" class="ghost">あそびかた</button><button id="tSet" class="ghost">せってい</button></div>
+  </nav>
+ </div>
+ <div id="tPanel" class="tpanel" role="dialog" aria-modal="true" aria-labelledby="tpT" hidden><div class="tpin"><h2 id="tpT"></h2><div id="tpB"></div><button id="tpX" class="ghost">とじる</button></div></div>
+</section>
 <div class="wrap">
 <header><h1>あめだま横丁</h1><p>同じあめ玉を3つ以上そろえて消す、落ちものパズル</p></header>
-<div class="modebar"><button id="questMode" aria-pressed="true">クエスト</button><button id="endlessMode" class="ghost" disabled>エンドレス（未解放）</button><span id="areaLabel" style="align-self:center"></span></div><div class="game">
+<div class="modebar"><button id="topB" class="ghost">トップへ</button><span id="areaLabel" style="align-self:center"></span></div><div class="game">
 
 <style>
 .trayout{background:linear-gradient(160deg,var(--tray2),var(--tray));padding:clamp(8px,1.6vw,16px);border-radius:22px;box-shadow:0 14px 30px -12px #5a1a2a88,inset 0 2px 0 #ffffff22;max-width:640px;width:100%;margin:0 auto;position:relative}
@@ -347,6 +395,8 @@ const TRACKS=[
 ];
 TRACKS.push({id:'finale',name:'最後の一粒',bpm:148,style:'finale',bars:[{b:33,ch:[57,60,64],m:{0:69,3:72,6:76,8:75,10:72,14:69}},{b:29,ch:[53,57,60],m:{0:65,4:69,6:72,8:77,12:76}},{b:38,ch:[50,53,57],m:{0:74,2:77,6:81,8:80,12:77}},{b:40,ch:[52,56,59],m:{0:76,3:80,6:83,8:86,10:83,14:80}}]});
 const PANIC={id:'panic',name:'あと少し！',bpm:156,style:'chip',bars:[{b:45,ch:[57,60,64],m:{0:81,2:79,4:76,6:79,8:81,10:84,12:83,14:79}},{b:40,ch:[56,59,64],m:{0:80,2:76,4:80,6:83,8:80,10:76,12:74,14:76}}]};
+// トップ画面：「あめだま横丁」の旋律をゆっくり、オルゴールふうに
+const TITLE={id:'title',name:'ようこそ横丁',bpm:84,style:'title',bars:TRACKS[0].bars};
 let curTrack=TRACKS[0];
 let bgStep=0,bgNext=0,bgTimer=0;
 const stepLen=()=>60/curTrack.bpm/4;
@@ -354,7 +404,7 @@ function startBGM(){bgNext=AC.currentTime+.1;bgTimer=setInterval(sched,25)}
 function sched(){if(AC.state!=='running')return;
   if(bgNext<AC.currentTime)bgNext=AC.currentTime+.05;
   while(bgNext<AC.currentTime+.12){playStep(bgStep,bgNext);bgNext+=stepLen();bgStep=(bgStep+1)%(curTrack.bars.length*16)}}
-function setTrack(id){curTrack=id==='panic'?PANIC:TRACKS.find(x=>x.id===id)||TRACKS[0];bgStep=0;if(AC)bgNext=AC.currentTime+.08}
+function setTrack(id){curTrack=id==='panic'?PANIC:id==='title'?TITLE:TRACKS.find(x=>x.id===id)||TRACKS[0];document.documentElement.dataset.bgm=curTrack.id;bgStep=0;if(AC)bgNext=AC.currentTime+.08}
 function playStep(s,t){
   const tr=curTrack,ST=stepLen(),bar=tr.bars[(s>>4)%tr.bars.length],i=s%16,o={dest:bgG},m=bar.m[i];
   if(tr.style==='pop'){
@@ -382,6 +432,12 @@ function playStep(s,t){
     if(i%2===0)tone(mf(bar.b+(i%4===2?12:0)),t,ST*1.7,{...o,type:'sawtooth',lp:700,vol:.15});
     tone(mf(bar.ch[i%3]+12),t,ST*.85,{...o,type:'triangle',vol:.07});
     if(m){tone(mf(m),t,ST*2.5,{...o,type:'sawtooth',lp:1700,vol:.075});tone(mf(m+12),t,ST*1.5,{...o,type:'triangle',vol:.04})}
+  }else if(tr.style==='title'){
+    // オルゴール：高い旋律に鈴の倍音、分散和音、やわらかいベース。太鼓なし
+    if(i===0||i===8)tone(mf(bar.b),t,ST*7,{...o,type:'triangle',vol:.2,lp:500,a:.02});
+    if(i%2===0){const n=bar.ch[(i>>1)%3]+((i>>1)%6>2?12:0);tone(mf(n+12),t,ST*3,{...o,type:'triangle',vol:.03,lp:2500,a:.005})}
+    if(i%4===2)noise(t,.02,{...o,vol:.012,f:8000,type:'highpass'});
+    if(m){tone(mf(m+12),t,ST*5,{...o,vol:.11,a:.003});tone(mf(m+24),t,ST*2,{...o,vol:.025,a:.002})}
   }else if(tr.style==='jazz'){
     const sw=(i%4===2)?ST*.33:0,tt=t+sw;
     if(i%4===0)tone(mf(bar.wb[i/4]),t,ST*3.5,{...o,type:'triangle',vol:.32,lp:900,a:.01});
@@ -403,6 +459,7 @@ function setGain(g,v){if(AC)g.gain.setTargetAtTime(v,AC.currentTime,.05)}
 function syncAudioBtns(){
   $('bgmB').textContent='BGM：'+(bgOn?'オン':'オフ');$('bgmB').setAttribute('aria-pressed',bgOn);
   $('seB').textContent='効果音：'+(seOn?'オン':'オフ');$('seB').setAttribute('aria-pressed',seOn);
+  const tb=$('tBgm'),ts=$('tSe');if(tb){tb.textContent=$('bgmB').textContent;tb.setAttribute('aria-pressed',bgOn)}if(ts){ts.textContent=$('seB').textContent;ts.setAttribute('aria-pressed',seOn)}
 }
 document.addEventListener('visibilitychange',()=>{if(!AC)return;document.hidden?AC.suspend():AC.resume()});
 
@@ -700,9 +757,9 @@ function check(){
     const next=level+1;if(next>best){best=next;try{localStorage.setItem('amedama-best2',best)}catch(e){}}
     run.carry=P('bag')?Math.min(moves,5):0;
     play('win');syncPerks();
-    if(mode==='quest'&&level>=QUEST_MAX){questDone=true;try{localStorage.setItem('amedama-quest-clear','1')}catch(e){};syncCol();$('dC').innerHTML='';dialog('クエスト全クリア！','エンドレスモードが解放されました！','エンドレスへ',()=>switchMode('endless'));}else showCards(null);
+    if(mode==='quest'&&level>=QUEST_MAX){runOver=true;questDone=true;try{localStorage.setItem('amedama-quest-clear','1')}catch(e){};syncCol();$('dC').innerHTML='';dialog('クエスト全クリア！','エンドレスモードが解放されました！','エンドレスへ',()=>switchMode('endless'));}else showCards(null);
   }else if(moves<=0){
-    play('lose');
+    runOver=true;play('lose');
     const own=Object.entries(run.perks).map(([id,n])=>{const cd=CARDS.find(c=>c.id===id);return (cd?cd.name:id)+(n>1?'×'+n:'')});
     const cols=run.colorMul.map((m,i)=>m>1?CNAME[i]+'あめ好き×'+(m-1):'').filter(Boolean);
     $('dC').innerHTML='';
@@ -762,7 +819,7 @@ function saveCol(){try{localStorage.setItem('amedama-unlock',JSON.stringify([...
 function setSkin(id){skin=id;document.documentElement.dataset.area=id;els.forEach(e=>{e.dataset.k=''});if(B.length)draw();
   document.querySelectorAll('.ri').forEach(x=>{x.innerHTML=svgOf({t:x.dataset.t==='b'?'b':+x.dataset.t,sp:x.dataset.sp||null})})}
 function syncCol(){
-  $('questMode').setAttribute('aria-pressed',mode==='quest');$('endlessMode').setAttribute('aria-pressed',mode==='endless');$('endlessMode').disabled=!questDone;$('endlessMode').textContent=questDone?'エンドレス':'エンドレス（未解放）';
+  $('tEndless').disabled=!questDone;$('tEndless').innerHTML=questDone?'エンドレス<small>どこまでも続く</small>':'エンドレス<small>クエスト全クリアで解放</small>';
   const seg=(list,k,cur)=>list.map((x,i)=>{const ok=mode==='endless'&&questDone||i===0||owned.has(k+':'+x.id)||mode==='quest';return `<button class="sg" data-k="${k}" data-id="${x.id}" aria-pressed="${cur===x.id}" ${ok&&mode==='endless'&&!finished?'':'disabled'}>${ok?x.name:'？？？'}</button>`}).join('');
   $('bgmSel').innerHTML=seg(TRACKS,'bgm',normalTrack);$('skinSel').innerHTML=seg(SKINS,'skin',skin);
   document.querySelectorAll('.sg:not([disabled])').forEach(b=>b.onclick=()=>{audio();
@@ -770,8 +827,23 @@ function syncCol(){
   $('colMsg').textContent=mode==='quest'?'クエスト中はステージに合わせて固定されます。':'好きな駒・BGMで遊べます。';
 }
 function switchMode(m){if(busy||(m==='endless'&&!questDone))return;mode=m;$('dlg').classList.remove('on');newRun()}
-$('questMode').onclick=()=>{if(mode!=='quest'&&!busy)ask('現在のランを終了して、クエストに切り替えますか？',()=>switchMode('quest'))};
-$('endlessMode').onclick=()=>{if(mode!=='endless'&&questDone&&!busy)ask('現在のランを終了して、エンドレスに切り替えますか？',()=>switchMode('endless'))};
+// ===== トップ画面 =====
+let runOver=false;
+function showTop(){clearHint();finished=true;inDanger=false;$('dlg').classList.remove('on');$('dC').innerHTML='';setSkin('ame');setTrack('title');document.body.classList.add('attop');scrollTo(0,0);if(!$('tMenu').hidden)$('tQuest').focus()}
+function startMode(m){if(m==='endless'&&!questDone)return;mode=m;closePanel();document.body.classList.remove('attop');scrollTo(0,0);newRun()}
+$('topB').onclick=()=>{if(busy)return;if(runOver||!B.length)showTop();else ask('いまのランを終了して、トップへ戻りますか？',showTop)};
+$('tapStart').onclick=()=>{audio();$('tapStart').hidden=true;$('tMenu').hidden=false;$('tQuest').focus()};
+$('tQuest').onclick=()=>startMode('quest');
+$('tEndless').onclick=()=>startMode('endless');
+function openPanel(title,node){$('tpT').textContent=title;$('tpB').replaceChildren(node);$('tPanel').hidden=false;$('tpX').focus()}
+function closePanel(){if($('tPanel').hidden)return;$('tPanel').hidden=true;$('tpB').replaceChildren()}
+$('tpX').onclick=()=>{closePanel();$('tQuest').focus()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('tPanel').hidden){closePanel();$('tQuest').focus()}});
+$('tHow').onclick=()=>{const d=document.createElement('div');d.className='rules';d.append(document.querySelector('.rules ul').cloneNode(true));openPanel('あそびかた',d)};
+$('tSet').onclick=()=>{const d=document.createElement('div');
+  d.innerHTML='<div class="btns"><button id="tBgm" class="ghost"></button><button id="tSe" class="ghost"></button></div><p class="note">音は最初に画面に触れたときから鳴ります。</p>';
+  openPanel('せってい',d);d.querySelector('#tBgm').onclick=()=>$('bgmB').click();d.querySelector('#tSe').onclick=()=>$('seB').click();syncAudioBtns()};
+$('tImg').src=document.querySelector('.mascot img').src;
 function updateDanger(){
   if(finished||score>=target()||moves<=0)return;
   if(moves<=5&&!inDanger){inDanger=true;setTrack('panic')}
@@ -794,7 +866,7 @@ function clearHint(){clearTimeout(hintT);document.querySelectorAll('.p.hint').fo
 function showHint(){clearHint();const mv=findMove();if(!mv)return;mv.forEach(({r,c})=>els.get(B[r][c].id)?.classList.add('hint'))}
 function armHint(){clearTimeout(hintT);hintT=setTimeout(()=>{if(!busy&&!finished)showHint()},7000)}
 function start(){
-  finished=false;warned5=false;warned1=false;inDanger=false;clearHint();document.querySelectorAll('.warningText,.dlg .got').forEach(e=>e.remove());$('mvBox').classList.remove('warnOnce','warnLast');
+  finished=false;runOver=false;warned5=false;warned1=false;inDanger=false;clearHint();document.querySelectorAll('.warningText,.dlg .got').forEach(e=>e.remove());$('mvBox').classList.remove('warnOnce','warnLast');
   if(mode==='quest'){const a=AREAS[Math.min(AREAS.length-1,Math.floor((level-1)/4))];normalTrack=a[2];setSkin(a[1]);$('areaLabel').textContent=a[0]+' ｜ '+level+'/'+QUEST_MAX;}else{$('areaLabel').textContent='限界に挑戦！';if(level===1){normalTrack='yokocho';setSkin('ame')}}
   if(curTrack.id!==normalTrack)setTrack(normalTrack);syncCol();
   els.forEach(e=>e.remove());els.clear();B=[];sel=null;score=0;
@@ -834,7 +906,7 @@ syncAudioBtns();
 $('resetB').onclick=()=>{if(busy)return;if(finished){$('dlg').classList.remove('on');newRun();return}ask('現在のランを最初からやり直しますか？',newRun)};
 try{const sv=JSON.parse(localStorage.getItem('amedama-sel')||'{}');if(sv.bgm&&(sv.bgm==='yokocho'||owned.has('bgm:'+sv.bgm)))setTrack(sv.bgm);if(sv.skin&&(sv.skin==='ame'||owned.has('skin:'+sv.skin)))skin=sv.skin}catch(e){}
 setSkin(skin);syncCol();
-newRun();
+setSkin('ame');setTrack('title');
 }
 </script>
 </body>
