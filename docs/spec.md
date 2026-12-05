@@ -298,7 +298,7 @@ flowchart TD
 
 **技術仕様**
 
-- 単一のHTMLファイル（約170KB）。外部から読み込むのはGoogle Fontsの書体だけで、ライブラリは使っていません。
+- 単一のHTMLファイル（約180KB）。外部から読み込むのはGoogle Fontsの書体だけで、ライブラリは使っていません。
 - あめの絵はSVGで描き、レトロドットは起動時に形から自動で作ります。看板娘はファイルに埋め込んだPNG画像です。
 - 音はWeb Audio APIで合成します。
 - 書体：Mochiy Pop One、M PLUS Rounded 1c、Kiwi Maru、Kaisei Decol、Press Start 2P、Great Vibes。
