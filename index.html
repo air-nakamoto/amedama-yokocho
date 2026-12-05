@@ -315,7 +315,7 @@ header p{margin:0;color:var(--sub);font-size:15px}
    <li><span class="ri" data-t="3" data-sp="h"></span><span>4つ並べると「包み紙あめ」。消すと包みの向き（縦か横）の1列がまとめて消えます。</span></li>
    <li><span class="ri" data-t="2" data-sp="x"></span><span>L字・T字にそろえると「リボンあめ」。まわり3×3をはじけさせます。</span></li>
    <li><span class="ri" data-t="b" data-sp=""></span><span>5つ並べると「チョコ玉」。入れ替えた相手と同じ色を全部消します。</span></li>
-   <li><span class="ri" data-t="1" data-sp=""></span><span>レベルをクリアするたびに、3枚のカードから強化を1つもらえます。クエストは全24ステージ。4ステージごとにテーマが変わります。全クリアでエンドレス解放。手数が尽きたら、はしりはおしまい。</span></li>
+   <li><span class="ri" data-t="1" data-sp=""></span><span>クエストは全24ステージ。4ステージで1つのお店（エリア）で、お店をクリアするたびに3枚のカードから強化を1つもらえます（エンドレスは毎レベル）。全クリアでエンドレス解放。手数が尽きたら、はしりはおしまい。</span></li>
   </ul>
  </div>
 </aside>
@@ -813,6 +813,8 @@ function check(){
     play('win');syncPerks();
     if(mode==='quest'&&level>=QUEST_MAX){runOver=true;questDone=true;try{localStorage.setItem('amedama-quest-clear','1')}catch(e){};areaClear(level).then(ok=>{if(ok)allClear()})}
     else if(mode==='quest'&&level%4===0)areaClear(level).then(ok=>{if(ok)showCards(null)});
+    // クエストの強化カードはエリアのおわり（4面ごと）だけ。ほかの面はそのまま次へ（ほかの処理は検討中）
+    else if(mode==='quest')stageClear();
     else showCards(null);
   }else if(moves<=0){
     runOver=true;play('lose');
@@ -857,7 +859,7 @@ function pickCards(){
 const val=(v,c)=>typeof v==='function'?v(c):v;
 function showCards(got){
   const cs=pickCards();
-  dialog(`レベル${level} クリア！`,'ごほうびをひとつ選んでね'+(run.carry?`（手数${run.carry}を持ち越し）`:''),'',()=>{});
+  dialog(mode==='quest'?`${AREAS[Math.min(5,(level-1)>>2)][0]} クリア！`:`レベル${level} クリア！`,(mode==='quest'?'お店クリアのごほうび！ひとつ選んでね':'ごほうびをひとつ選んでね')+(run.carry?`（手数${run.carry}を持ち越し）`:''),'',()=>{});
   if(got){const g=document.createElement('p');g.className='got';g.textContent='おまけ：'+got.name+'を手に入れた！';$('dM').before(g)}
   $('dB').hidden=true;
   $('dC').innerHTML=cs.map(({cd,c},i)=>`<button class="cc" data-i="${i}" style="--rc:${RAR[cd.r].c}"><span class="rar">${RAR[cd.r].n}</span>${cd.ic(c)}<b>${val(cd.name,c)}</b><small>${val(cd.desc,c)}</small></button>`).join('');
@@ -925,6 +927,8 @@ function updateDanger(){
   let msg='',cls='';if(moves===1&&!warned1){warned1=true;warned5=true;msg='ラストチャンス！';cls='warnLast'}else if(moves<=5&&!warned5){warned5=true;msg='残り '+moves+' 手！';cls='warnOnce'}
   if(msg){const box=$('mvBox');box.classList.remove('warnOnce','warnLast');void box.offsetWidth;box.classList.add(cls);const d=document.createElement('div');d.className='warningText';d.textContent=msg;board.append(d);setTimeout(()=>d.remove(),1250);play('select')}
 }
+function stageClear(){$('dC').innerHTML='';
+  dialog(`ステージ${level} クリア！`,`このお店のクリアまで あと${4-level%4}面`+(run.carry?`（手数${run.carry}を持ち越し）`:''),'つぎのステージへ',()=>{level++;enterLevel()})}
 function allClear(){syncCol();dialog('クエスト全クリア！','','',()=>{});$('dB').hidden=true;$('dM').innerHTML='エンドレスモードが解放されました！<br>つぎはどうする？';
       // 全クリア後は「エンドレスへ」と「トップへ」から選ぶ
       $('dC').innerHTML='<div class="askb"><button id="acE">エンドレスへ</button><button id="acT" class="ghost">トップへ</button></div>';
