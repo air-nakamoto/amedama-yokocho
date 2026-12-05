@@ -58,10 +58,8 @@ body.attop #top{display:grid}
 .tgirl{display:flex;align-items:flex-end;justify-content:center;gap:4px}
 .tgirl img{width:168px;height:168px;object-fit:contain;image-rendering:pixelated;transform-origin:50% 95%;animation:idleGirl 2.4s ease-in-out infinite}
 .bub{margin:0 0 84px;background:var(--card);border-radius:16px 16px 16px 4px;padding:10px 14px;font-size:14px;line-height:1.5;text-align:left;box-shadow:0 6px 18px -10px #5a1a2a55}
-.tap{min-height:56px;padding:0 34px;font-size:18px;animation:tapP 1.8s ease-in-out infinite}
-@keyframes tapP{50%{transform:scale(1.04);box-shadow:0 0 0 8px #ff3d6e22}}
+.tnote{margin:0;font-size:13px;color:var(--sub)}
 .tmenu{display:grid;gap:10px;width:min(100%,320px)}
-.tmenu[hidden]{display:none}
 .tmenu button{min-height:58px;font-size:18px;display:grid;place-content:center;line-height:1.25}
 .tmenu small{font-size:12px;font-weight:500;opacity:.85}
 .tmenu button:disabled{opacity:.5;cursor:default}
@@ -127,12 +125,12 @@ header p{margin:0;color:var(--sub);font-size:15px}
   <h1 class="ttl">あめだま横丁</h1>
   <p class="tsub">同じあめ玉を3つ以上そろえて消す、落ちものパズル</p>
   <div class="tgirl"><img id="tImg" alt="駄菓子屋の看板娘"><p class="bub">いらっしゃい！<br>あめ玉をそろえてね♪</p></div>
-  <button id="tapStart" class="tap">タップしてはじめる</button>
-  <nav id="tMenu" class="tmenu" aria-label="メニュー" hidden>
+  <nav id="tMenu" class="tmenu" aria-label="メニュー">
    <button id="tQuest">クエスト<small>全24ステージ</small></button>
    <button id="tEndless" class="ghost" disabled>エンドレス<small>クエスト全クリアで解放</small></button>
    <div class="trow"><button id="tHow" class="ghost">あそびかた</button><button id="tSet" class="ghost">せってい</button></div>
   </nav>
+  <p class="tnote">画面に触れると音楽が鳴ります</p>
  </div>
  <div id="tPanel" class="tpanel" role="dialog" aria-modal="true" aria-labelledby="tpT" hidden><div class="tpin"><h2 id="tpT"></h2><div id="tpB"></div><button id="tpX" class="ghost">とじる</button></div></div>
 </section>
@@ -829,10 +827,11 @@ function syncCol(){
 function switchMode(m){if(busy||(m==='endless'&&!questDone))return;mode=m;$('dlg').classList.remove('on');newRun()}
 // ===== トップ画面 =====
 let runOver=false;
-function showTop(){clearHint();finished=true;inDanger=false;$('dlg').classList.remove('on');$('dC').innerHTML='';setSkin('ame');setTrack('title');document.body.classList.add('attop');scrollTo(0,0);if(!$('tMenu').hidden)$('tQuest').focus()}
+function showTop(){clearHint();finished=true;inDanger=false;$('dlg').classList.remove('on');$('dC').innerHTML='';setSkin('ame');setTrack('title');document.body.classList.add('attop');scrollTo(0,0);$('tQuest').focus()}
 function startMode(m){if(m==='endless'&&!questDone)return;mode=m;closePanel();document.body.classList.remove('attop');scrollTo(0,0);newRun()}
 $('topB').onclick=()=>{if(busy)return;if(runOver||!B.length)showTop();else ask('いまのランを終了して、トップへ戻りますか？',showTop)};
-$('tapStart').onclick=()=>{audio();$('tapStart').hidden=true;$('tMenu').hidden=false;$('tQuest').focus()};
+// 画面のどこかに最初に触れた時点で音を有効にし、トップ用BGMを鳴らす
+$('top').addEventListener('pointerdown',()=>audio());
 $('tQuest').onclick=()=>startMode('quest');
 $('tEndless').onclick=()=>startMode('endless');
 function openPanel(title,node){$('tpT').textContent=title;$('tpB').replaceChildren(node);$('tPanel').hidden=false;$('tpX').focus()}
