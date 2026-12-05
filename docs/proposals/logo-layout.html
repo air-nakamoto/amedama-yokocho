@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>あめだま横丁 ロゴ版組案</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Kaisei+Decol:wght@700&family=Dela+Gothic+One&family=Yusei+Magic&family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion（ゲームのロゴ見本帳）、明るく甘いが文字はくっきり
+   IDEA 駄菓子屋の店先に並べた「看板の試し刷り」。各案を同じ店先の板に貼って見比べる
+   PICTURE 各案のロゴそのものを大きく。横に、ゲーム中の小さな見出しでの見え方
+   COLOUR 地はあめ色の薄桃、インクは焦げ茶、ゲームと同じ苺ピンク #ff3d7f、朱 #d6303f、日よけのしま
+   TYPE 見出し Mochiy Pop One、本文 M PLUS Rounded 1c
+   LAYOUT PCは2列の札（大きいロゴ＋小さい見え方＋説明）、スマホは1列。最後に見比べ表 */
+:root{color-scheme:light dark;--bg:light-dark(#ffe9ef,#22101a);--ink:light-dark(#3b1b22,#f8e8ee);--sub:light-dark(#7d4e5a,#c9a3b0);--card:light-dark(#fff,#331a25);--stage:light-dark(#fff6f0,#2a1420);--acc:#ff3d7f;--shu:#d6303f;--line:light-dark(#f2d3dc,#4a2a36)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.65 "M PLUS Rounded 1c",sans-serif;overflow-x:clip}
+.awn{height:46px;background:repeating-linear-gradient(90deg,var(--acc) 0 40px,#fff7f9 40px 80px);border-radius:0 0 22px 22px/0 0 18px 18px}
+main{max-width:1180px;margin:0 auto;padding:24px max(16px,4vw) 56px}
+h1{font:400 clamp(30px,5vw,44px)/1.15 "Mochiy Pop One",sans-serif;color:var(--acc);margin:8px 0 8px;letter-spacing:-.01em}
+.lead{max-width:62em;margin:0 0 24px;color:var(--sub)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border-radius:20px;padding:16px;display:grid;gap:12px;align-content:start}
+.card.ref{border:2px dashed var(--line)}
+.stage{background:var(--stage);border-radius:14px;min-height:230px;display:grid;place-items:center;padding:18px 10px;overflow:hidden;font-size:clamp(11px,2.1vw,16px)}
+.mini{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:var(--stage);min-height:56px;font-size:6.2px;overflow:hidden}
+.mini small{font-size:12px;color:var(--sub);margin-left:auto;white-space:nowrap}
+h2{font:400 21px/1.3 "Mochiy Pop One",sans-serif;margin:0}
+h2 span{font:800 13px/1 "M PLUS Rounded 1c",sans-serif;color:#fff;background:var(--acc);border-radius:99px;padding:3px 10px;margin-right:8px;vertical-align:3px}
+.ref h2 span{background:var(--sub)}
+dl{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:4px 10px;margin:0;font-size:15px}
+dt{color:var(--sub);font-size:14px}dd{margin:0}
+.note{font-size:14px;color:var(--sub);margin:20px 0 0}
+h3{font:400 22px/1.3 "Mochiy Pop One",sans-serif;margin:36px 0 10px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;background:var(--card);border-radius:14px;font-size:15px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+td.m{text-align:center;font-weight:800;white-space:nowrap}
+thead th{font-size:14px;color:var(--sub)}
+/* ---- ロゴ（すべて em で組み、親の文字サイズで拡大縮小） ---- */
+.mp{font-family:"Mochiy Pop One",sans-serif;font-weight:400}
+.kd{font-family:"Kaisei Decol","Yu Mincho",serif;font-weight:700}
+.dg{font-family:"Dela Gothic One",sans-serif;font-weight:400}
+.ym{font-family:"Yusei Magic",sans-serif;font-weight:400}
+/* 現行 */
+.L0{font-size:4.6em;line-height:1;color:var(--acc);text-shadow:0 .05em 0 light-dark(#fff,#2a1220),0 .1em 0 #c2185b33;white-space:nowrap}
+/* 1 二段・札さげ */
+.L1{display:inline-grid;justify-items:start}
+.L1 .a{font-size:5em;line-height:1;color:var(--acc);letter-spacing:-.03em;text-shadow:0 .05em 0 light-dark(#fff,#2a1220),0 .1em 0 #c2185b40;white-space:nowrap}
+.L1 .b{justify-self:end;margin:-.02em .1em 0 0;font-size:2.4em;line-height:1;color:#fff;background:var(--shu);padding:.14em .4em .18em;border-radius:.16em;transform:rotate(-4deg);box-shadow:0 .08em 0 #8f1a26;white-space:nowrap}
+/* 2 縦看板 */
+.L2{display:inline-flex;align-items:flex-start;gap:.6em}
+.L2 .bd{writing-mode:vertical-rl;font-size:3.1em;line-height:1;letter-spacing:.06em;color:#fff4e2;background:linear-gradient(90deg,#7a4a2e,#9a6440 45%,#7a4a2e);padding:.45em .3em;border-radius:.14em;box-shadow:inset 0 0 0 .06em #5a3220,0 .12em 0 #4a2818;white-space:nowrap}
+.L2 .bd b{color:#ffd0dc;font-weight:700}
+.L2 .ho{display:inline-grid;place-items:center;width:2.6em;height:2.6em;border-radius:50%;background:radial-gradient(circle at 34% 30%,#fff9 0 14%,#0000 15%),#ff4d6d;color:#fff;font-size:1.3em;box-shadow:0 .08em 0 #b8263f;margin-top:.4em}
+.L2.h .bd{writing-mode:horizontal-tb;padding:.25em .5em;font-size:3.6em}
+.L2.h .ho{margin-top:0;font-size:2em}
+/* 3 瓶ラベルのアーチ */
+.L3{display:grid;justify-items:center;width:20em}
+.L3 svg{width:20em;height:auto;overflow:visible}
+.L3 .rb{margin-top:-1.1em;font-size:2.4em;line-height:1;color:#fff;background:var(--acc);padding:.12em 1.1em .16em;clip-path:polygon(0 0,100% 0,94% 50%,100% 100%,0 100%,6% 50%);white-space:nowrap}
+/* 4 ひと粒ずつ */
+.L4{display:inline-flex;align-items:center;gap:.18em;white-space:nowrap}
+.L4 .g{display:inline-grid;place-items:center;width:1.32em;height:1.32em;border-radius:50%;font-size:3.3em;line-height:1;color:#fff;background:radial-gradient(circle at 32% 28%,#ffffffb0 0 13%,#0000 14%),radial-gradient(circle at 60% 70%,#0000 55%,#0002 70%),var(--c);box-shadow:0 .06em 0 color-mix(in srgb,var(--c) 70%,#000);text-shadow:0 .04em 0 #0003}
+.L4 .g:nth-child(odd){transform:translateY(-.08em) rotate(-6deg)}.L4 .g:nth-child(even){transform:translateY(.06em) rotate(5deg)}
+.L4 .y{font-size:3.4em;line-height:1;color:var(--ink);margin-left:.15em;letter-spacing:-.02em}
+/* 5 包み紙 */
+.L5{position:relative;display:inline-block;padding:0 2.2em}
+.L5 .w{display:block;font-size:3.2em;line-height:1;color:#fff;padding:.32em .5em .36em;border-radius:.42em;background:repeating-linear-gradient(115deg,#ff5fae 0 .42em,#ff86c2 .42em .84em);text-shadow:0 .05em 0 #c2185b;box-shadow:inset 0 -.12em 0 #0001;white-space:nowrap}
+.L5 i{position:absolute;top:50%;width:2.6em;height:5.4em;margin-top:-2.7em;background:linear-gradient(90deg,#ff9fcf,#ff5fae)}
+.L5 i.l{left:0;clip-path:polygon(0 0,100% 38%,100% 62%,0 100%,22% 70%,8% 50%,22% 30%)}
+.L5 i.r{right:0;transform:scaleX(-1);clip-path:polygon(0 0,100% 38%,100% 62%,0 100%,22% 70%,8% 50%,22% 30%)}
+/* 6 スタンプ押し */
+.L6{position:relative;display:inline-block;padding-right:5.2em}
+.L6 .a{font-size:5em;line-height:1;color:var(--acc);white-space:nowrap;text-shadow:0 .05em 0 light-dark(#fff,#2a1220)}
+.L6 .s{position:absolute;right:0;bottom:-.6em;display:grid;place-items:center;width:6em;height:6em;border-radius:50%;border:.32em solid var(--shu);color:var(--shu);background:light-dark(#fff8f4cc,#2a142099);transform:rotate(-12deg)}
+.L6 .s span{writing-mode:vertical-rl;font-size:2.1em;line-height:1;letter-spacing:.05em}
+@media(max-width:600px){.stage{min-height:190px}.mini{font-size:5.2px}}
+</style></head><body>
+<div class="awn" aria-hidden="true"></div>
+<main>
+<h1>あめだま横丁 タイトルロゴの版組案</h1>
+<p class="lead"><b>提案のみ・ゲーム本編への採用は検討中（未実装）。</b>2026-12-05作成。文字の並べ方・大小・まとめ方の案を6つ並べました。色や質感は、以前の見本帳の方向（王道キャンディポップ、昭和の駄菓子屋看板など）と組み合わせられます。各案の下は、ゲーム中の見出しくらいに小さくしたときの見え方です。</p>
+<div class="grid" id="grid"></div>
+<h3>見比べ</h3>
+<div class="scroll"><table>
+<thead><tr><th>案</th><th>大きく見せたとき</th><th>小さくしたとき</th><th>横丁らしさ</th><th>ひとこと</th></tr></thead>
+<tbody id="cmp"></tbody></table></div>
+<p class="note">◎○△はClaudeの見立てです。書体はすべてGoogle Fontsで配布されているもの（Mochiy Pop One、Kaisei Decol、Dela Gothic One、Yusei Magic）。採用するときは、各書体のライセンスをあらためて確認してください。</p>
+</main>
+<script>
+{
+const C=['#ff4d6d','#ffb21a','#2f9bff','#9b5cff'];
+const arc=`<svg viewBox="0 0 320 150" role="img" aria-label="あめだま"><defs><path id="ap" d="M28 140 A140 120 0 0 1 292 140"/></defs><text class="mp" font-size="58" text-anchor="middle" stroke="#fff" stroke-width="9" paint-order="stroke" stroke-linejoin="round"><textPath href="#ap" startOffset="50%">${[...'あめだま'].map((ch,i)=>`<tspan fill="${C[i]}">${ch}</tspan>`).join('')}</textPath></text></svg>`;
+const L={
+ L0:()=>`<span class="L0 mp">あめだま横丁</span>`,
+ L1:()=>`<span class="L1"><span class="a mp">あめだま</span><span class="b kd">横丁</span></span>`,
+ L2:h=>`<span class="L2${h?' h':''}"><span class="bd kd">あめだま<b>横丁</b></span><span class="ho kd">飴</span></span>`,
+ L3:()=>`<span class="L3">${arc}<span class="rb kd">横　丁</span></span>`,
+ L4:()=>`<span class="L4">${[...'あめだま'].map((ch,i)=>`<span class="g mp" style="--c:${C[i]}">${ch}</span>`).join('')}<span class="y dg">横丁</span></span>`,
+ L5:()=>`<span class="L5"><i class="l"></i><span class="w dg">あめだま横丁</span><i class="r"></i></span>`,
+ L6:()=>`<span class="L6"><span class="a ym">あめだま</span><span class="s kd"><span>横丁</span></span></span>`};
+const P=[
+ {id:'L1',n:'二段・札さげ',aim:'「あめだま」を大きく一段に置き、「横丁」を朱の札にして右下へさげる。遊ぶものは飴、場所は横丁、と役割を分ける組み方。',fit:'トップ画面の主役。今のタイトルから自然に移れる',care:'二段なので、ゲーム中の横長の見出しでは高さを取る',m:['◎','○','○'],one:'いちばん無理がない本命'},
+ {id:'L2',n:'縦看板',aim:'店先の木の看板のように縦に組み、「横丁」だけ色を変える。横に赤い飴玉の丸。小さく出すときは横書きの短冊にする（下の見え方は横書き版）。',fit:'トップ画面の左右どちらかに立てる。日よけと相性がよい',care:'縦と横の2種類を持つことになる。看板娘の横に置く配置の工夫が必要',m:['○','○','◎'],one:'駄菓子屋の空気がいちばん出る'},
+ {id:'L3',n:'瓶ラベルのアーチ',aim:'「あめだま」を飴の瓶に貼ったラベルのように弧に並べ、一字ずつ飴の色に。下に「横丁」のリボン。',fit:'トップ画面の中央。看板娘の上にかぶせると瓶の形にまとまる',care:'弧なので小さくすると読みにくい。小さい見出し用は別の組み方が要る',m:['◎','△','○'],one:'にぎやかで目を引く'},
+ {id:'L4',n:'ひと粒ずつ',aim:'「あ・め・だ・ま」を1字ずつ色ちがいの飴玉に入れ、少しずつ傾けて転がっている感じに。「横丁」は太いゴシックで締める。',fit:'アイコンや小さい見出しでも飴玉の並びで分かる',care:'色が4つ並ぶので、盤面の駒の色と並ぶと見分けにくい場面がある',m:['○','◎','△'],one:'小さくしても強い'},
+ {id:'L5',n:'包み紙',aim:'全体を包み紙あめの形に包み、両端をねじる。ゲームの「包み紙あめ」とつながる。',fit:'横長なので、ゲーム中の見出しにそのまま使える',care:'一行に6字なので、スマホのトップでは文字が小さくなる',m:['○','◎','○'],one:'ゲームの駒と話がつながる'},
+ {id:'L6',n:'スタンプ押し',aim:'「あめだま」を手書き風に置き、「横丁」をスタンプカードと同じ朱のハンコにして押す。',fit:'エリアクリアのハンコ演出と同じ見た目で、全体がまとまる',care:'手書き風の書体はポップ体より細く、遠目の強さは少し落ちる',m:['○','○','◎'],one:'ハンコ演出と一体になる'}];
+const card=(p,ref)=>`<article class="card${ref?' ref':''}"><h2><span>${ref?'いま':'案'+p.k}</span>${p.n}</h2>
+ <div class="stage">${L[p.id]()}</div>
+ <div class="mini">${L[p.id](true)}<small>ゲーム中の見出しの大きさ</small></div>
+ <dl><dt>組み方</dt><dd>${p.aim}</dd><dt>向く場面</dt><dd>${p.fit}</dd><dt>気になる点</dt><dd>${p.care}</dd></dl></article>`;
+P.forEach((p,i)=>p.k=i+1);
+document.getElementById('grid').innerHTML=card({id:'L0',n:'いまのタイトル（比較用）',aim:'Mochiy Pop Oneで「あめだま横丁」を一行に。',fit:'どこでもそのまま使える',care:'文字だけなので、ほかのゲームと見分けにくい'},true)+P.map(p=>card(p)).join('');
+document.getElementById('cmp').innerHTML=P.map(p=>`<tr><th>案${p.k} ${p.n}</th>${p.m.map(x=>`<td class="m">${x}</td>`).join('')}<td>${p.one}</td></tr>`).join('');
+}
+</script>
+</body></html>
