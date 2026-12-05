@@ -270,6 +270,23 @@ header p{margin:0;color:var(--sub);font-size:15px}
 @keyframes starIn{from{transform:scale(0) rotate(-40deg);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.stars i.on{animation:none}}
 .dlg .sbank{font-size:14px;margin:0 0 10px;opacity:.9}
+/* ごほうびの星ためる欄：7つの空き枠が、星を取るごとに光る */
+.sgw{margin:-4px 0 12px}
+.sgw small{display:block;color:var(--sub);font-size:13px;margin:0 0 3px}
+.sgauge{display:flex;align-items:center;gap:3px}
+.sgauge i{font-style:normal;font-size:24px;line-height:1;color:light-dark(#f2d3dc,#4a2a36)}
+.sgauge i.on{color:#ffbf1a;text-shadow:0 0 6px #ffd23f99}
+.sgauge i.new{animation:sgIn .5s cubic-bezier(.2,1.4,.4,1) both}
+.sgauge.full i.on{animation:sgFull 1.4s ease-in-out infinite alternate}
+.sgauge.full i.on.new{animation:sgIn .5s cubic-bezier(.2,1.4,.4,1) both,sgFull 1.4s 1.2s ease-in-out infinite alternate}
+.sgauge b{font-size:13px;color:#e08a00;margin-left:4px}
+.dlg .sgauge{justify-content:center;margin:0 0 6px}
+.dlg .sgauge i{font-size:30px;color:#ffffff2e}
+.dlg .sgauge i.on{color:#ffd23f}
+.dlg .sgauge b{color:#ffe27a;font-size:15px}
+@keyframes sgIn{0%{transform:scale(.3);color:inherit;text-shadow:none}60%{transform:scale(1.45);text-shadow:0 0 16px #ffe27a}100%{transform:none}}
+@keyframes sgFull{from{text-shadow:0 0 4px #ffd23f88}to{text-shadow:0 0 14px #ffe27a}}
+@media (prefers-reduced-motion:reduce){.sgauge i.new,.sgauge.full i.on,.sgauge.full i.on.new{animation:none}}
 .dlg .got{display:inline-block;background:#ffe27a;color:#5a2a00;font-weight:800;border-radius:99px;padding:4px 14px;margin:0 0 10px;font-size:14px}
 .tmsg{margin:8px 0 0;font-size:13px;color:var(--sub);min-height:1em}
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chips span{font-size:13px;background:light-dark(#fff0f4,#4a2034);border:2px solid var(--rc,#ccc);border-radius:99px;padding:2px 10px}
@@ -306,6 +323,7 @@ header p{margin:0;color:var(--sub);font-size:15px}
  <div class="card" id="stageCard" hidden><h3>いまのステージ</h3>
   <p class="stg"><b id="stArea"></b><span id="stNo"></span></p>
   <div class="dots" id="stDots" aria-label="スタンプカード"></div>
+  <div class="sgw"><small>ごほうびの星（7こでカード）</small><div class="sgauge" id="stGauge" role="img"></div></div>
   <dl class="stinfo"><dt>星</dt><dd id="stStar"></dd><dt>あめ</dt><dd id="stSkin"></dd><dt>BGM</dt><dd id="stBgm"></dd></dl>
  </div>
  <div class="card" id="dressCard"><h3>きせかえ</h3>
@@ -822,7 +840,7 @@ function check(){
     run.carry=P('bag')?Math.min(moves,5):0;
     play('win');syncPerks();
     // クエスト：ステージごとに星（★1〜3）。強化カードはエリアのおわり（4面ごと）と、星が7こたまったとき
-    if(mode==='quest'){const st=starsOf();run.stars+=st;run.sBank+=st;updStar();
+    if(mode==='quest'){const st=starsOf();run.stars+=st;run.sBank+=st;updStar(st);
       if(level>=QUEST_MAX){runOver=true;questDone=true;try{localStorage.setItem('amedama-quest-clear','1')}catch(e){};areaClear(level,st).then(ok=>{if(ok)allClear()})}
       else if(level%4===0)areaClear(level,st).then(ok=>{if(ok)cardFlow(`${AREAS[(level-1)>>2][0]} クリア！`,'お店クリアのごほうび！ひとつ選んでね',starReward)});
       else stageClear(st)}
@@ -892,10 +910,16 @@ const STAR_NEED=7;
 function starsOf(){const r=moves/Math.max(1,run.m0);return r>=.35?3:r>=.15?2:1}
 const starsHTML=n=>`<p class="stars xtra" role="img" aria-label="星${n}つ">${[0,1,2].map(i=>`<i class="${i<n?'on':''}">★</i>`).join('')}</p>`;
 function starSE(n){const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;for(let i=0;i<n;i++)setTimeout(()=>play('star',i),rm?i*120:80+i*250)}
-function updStar(){$('stStar').textContent=`★${run.stars}（`+(run.sBank>=STAR_NEED?'ごほうび たまった！':`ごほうびまで あと${STAR_NEED-run.sBank}`)+'）'}
+// 7つの枠に、たまった星を光らせる。add は今回増えた数（光りながら入る）、wait は最初の星が入るまでの秒数
+function gaugeHTML(bank,add=0,wait=0){const n=Math.min(bank,STAR_NEED),from=Math.min(Math.max(0,bank-add),STAR_NEED);let k=0;
+  return [...Array(STAR_NEED)].map((_,i)=>i<from?'<i class="on">★</i>':i<n?`<i class="on new" style="animation-delay:${(wait+.22*k++).toFixed(2)}s${n>=STAR_NEED?','+(wait+1.2).toFixed(2)+'s':''}">★</i>`:'<i>★</i>').join('')+(bank>STAR_NEED?`<b>+${bank-STAR_NEED}</b>`:'')}
+function updStar(add=0){const g=$('stGauge');g.innerHTML=gaugeHTML(run.sBank,add,.9);g.classList.toggle('full',run.sBank>=STAR_NEED);
+  g.setAttribute('aria-label',`ごほうびの星 ${Math.min(run.sBank,STAR_NEED)} / ${STAR_NEED}`);
+  $('stStar').textContent=`あつめた星 ★${run.stars}`}
+const gaugeBox=(bank,add,wait)=>`<div class="sgauge xtra${bank>=STAR_NEED?' full':''}" role="img" aria-label="ごほうびの星 ${Math.min(bank,STAR_NEED)} / ${STAR_NEED}">${gaugeHTML(bank,add,wait)}</div>`;
 // 星が7こたまっていれば、強化カードをもう1枚
 function starReward(){
-  if(run.sBank>=STAR_NEED){run.sBank-=STAR_NEED;updStar();cardFlow(`星が${STAR_NEED}こ たまった！`,'星のごほうび！ひとつ選んでね',goNext)}
+  if(run.sBank>=STAR_NEED){const pre=gaugeBox(run.sBank,0,0);run.sBank-=STAR_NEED;cardFlow(`星が${STAR_NEED}こ たまった！`,'星のごほうび！ひとつ選んでね',goNext,pre)}
   else goNext()}
 let owned=new Set();
 try{owned=new Set(JSON.parse(localStorage.getItem('amedama-unlock')||'[]'))}catch(e){}
@@ -954,9 +978,9 @@ function updateDanger(){
   if(msg){const box=$('mvBox');box.classList.remove('warnOnce','warnLast');void box.offsetWidth;box.classList.add(cls);const d=document.createElement('div');d.className='warningText';d.textContent=msg;board.append(d);setTimeout(()=>d.remove(),1250);play('select')}
 }
 function stageClear(st){$('dC').innerHTML='';starSE(st);
-  if(run.sBank>=STAR_NEED){run.sBank-=STAR_NEED;updStar();cardFlow(`ステージ${level} クリア！`,`星が${STAR_NEED}こ たまった！ごほうびをひとつ選んでね`,goNext,starsHTML(st),st*250+250);return}
+  if(run.sBank>=STAR_NEED){const pre=starsHTML(st)+gaugeBox(run.sBank,st,.75);run.sBank-=STAR_NEED;cardFlow(`ステージ${level} クリア！`,`星が${STAR_NEED}こ たまった！ごほうびをひとつ選んでね`,goNext,pre,st*250+900);return}
   dialog(`ステージ${level} クリア！`,`このお店のクリアまで あと${4-level%4}面`+(run.carry?`（手数${run.carry}を持ち越し）`:''),'つぎのステージへ',goNext);
-  $('dM').insertAdjacentHTML('beforebegin',starsHTML(st)+`<p class="sbank xtra">ごほうびまで 星 ${run.sBank} / ${STAR_NEED}</p>`)}
+  $('dM').insertAdjacentHTML('beforebegin',starsHTML(st)+gaugeBox(run.sBank,st,.75)+`<p class="sbank xtra">ごほうびまで あと${STAR_NEED-run.sBank}こ</p>`)}
 function allClear(){syncCol();dialog('クエスト全クリア！','','',()=>{});$('dB').hidden=true;$('dM').innerHTML='エンドレスモードが解放されました！<br>つぎはどうする？';$('dM').insertAdjacentHTML('beforebegin',`<p class="sbank xtra">あつめた星 ★${run.stars} / ${QUEST_MAX*3}</p>`);
       // 全クリア後は「エンドレスへ」と「トップへ」から選ぶ
       $('dC').innerHTML='<div class="askb"><button id="acE">エンドレスへ</button><button id="acT" class="ghost">トップへ</button></div>';
