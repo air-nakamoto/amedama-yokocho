@@ -262,6 +262,14 @@ header p{margin:0;color:var(--sub);font-size:15px}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
 .sg{min-height:36px;padding:0 12px;font-size:13px;background:light-dark(#ffe4ec,#4a2034);color:var(--ink)}
 .sg[aria-pressed=true]{background:var(--acc);color:#fff}.sg:disabled{opacity:.4;cursor:default}
+.stars{display:flex;justify-content:center;gap:6px;margin:0 0 10px;font-size:42px;line-height:1}
+.stars i{font-style:normal;color:#ffffff38}
+.stars i.on{color:#ffd23f;text-shadow:0 3px 0 #c77a00;animation:starIn .4s cubic-bezier(.2,1.4,.4,1) both}
+.stars i.on:nth-child(2){animation-delay:.25s}.stars i.on:nth-child(3){animation-delay:.5s}
+.areaFx .stars{margin:14px 0 0}
+@keyframes starIn{from{transform:scale(0) rotate(-40deg);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.stars i.on{animation:none}}
+.dlg .sbank{font-size:14px;margin:0 0 10px;opacity:.9}
 .dlg .got{display:inline-block;background:#ffe27a;color:#5a2a00;font-weight:800;border-radius:99px;padding:4px 14px;margin:0 0 10px;font-size:14px}
 .tmsg{margin:8px 0 0;font-size:13px;color:var(--sub);min-height:1em}
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chips span{font-size:13px;background:light-dark(#fff0f4,#4a2034);border:2px solid var(--rc,#ccc);border-radius:99px;padding:2px 10px}
@@ -298,7 +306,7 @@ header p{margin:0;color:var(--sub);font-size:15px}
  <div class="card" id="stageCard" hidden><h3>いまのステージ</h3>
   <p class="stg"><b id="stArea"></b><span id="stNo"></span></p>
   <div class="dots" id="stDots" aria-label="スタンプカード"></div>
-  <dl class="stinfo"><dt>あめ</dt><dd id="stSkin"></dd><dt>BGM</dt><dd id="stBgm"></dd></dl>
+  <dl class="stinfo"><dt>星</dt><dd id="stStar"></dd><dt>あめ</dt><dd id="stSkin"></dd><dt>BGM</dt><dd id="stBgm"></dd></dl>
  </div>
  <div class="card" id="dressCard"><h3>きせかえ</h3>
   <div class="opt"><span>BGM</span><div id="bgmSel" class="seg"></div></div>
@@ -315,7 +323,7 @@ header p{margin:0;color:var(--sub);font-size:15px}
    <li><span class="ri" data-t="3" data-sp="h"></span><span>4つ並べると「包み紙あめ」。消すと包みの向き（縦か横）の1列がまとめて消えます。</span></li>
    <li><span class="ri" data-t="2" data-sp="x"></span><span>L字・T字にそろえると「リボンあめ」。まわり3×3をはじけさせます。</span></li>
    <li><span class="ri" data-t="b" data-sp=""></span><span>5つ並べると「チョコ玉」。入れ替えた相手と同じ色を全部消します。</span></li>
-   <li><span class="ri" data-t="1" data-sp=""></span><span>クエストは全24ステージ。4ステージで1つのお店（エリア）で、お店をクリアするたびに3枚のカードから強化を1つもらえます（エンドレスは毎レベル）。全クリアでエンドレス解放。手数が尽きたら、はしりはおしまい。</span></li>
+   <li><span class="ri" data-t="1" data-sp=""></span><span>クエストは全24ステージ。4ステージで1つのお店（エリア）で、お店をクリアするたびに3枚のカードから強化を1つもらえます（エンドレスは毎レベル）。クエストでは各ステージのクリア時に、残り手数が多いほど多くの星（★1〜3）がもらえ、星が7こたまるたびに強化をもう1つもらえます。全クリアでエンドレス解放。手数が尽きたら、はしりはおしまい。</span></li>
   </ul>
  </div>
 </aside>
@@ -353,7 +361,7 @@ const CARDS=[
   {id:'chocoStart',r:2,max:2,name:'チョコのおすそわけ',desc:'レベル開始時にチョコ玉が +1個',ic:()=>svgOf({t:'b'})},
   {id:'five',r:2,max:1,name:'ひと色おやすみ',desc:'ぶどうあめが出なくなり、5色で揃いやすくなる',ic:()=>badge('5色','#9b5cff')}
 ];
-let run={perks:{},colorMul:[1,1,1,1,1,1],carry:0};
+let run={perks:{},colorMul:[1,1,1,1,1,1],carry:0,stars:0,sBank:0,m0:20};
 const P=id=>run.perks[id]||0;
 try{best=+localStorage.getItem('amedama-best2')||1}catch(e){}
 
@@ -391,6 +399,8 @@ const SE={
   noren0(t){noise(t,.3,{vol:.08,f:1200,to:400,q:.7});tone(mf(72),t+.12,.45,{vol:.07,type:'triangle'});tone(mf(79),t+.24,.5,{vol:.06,type:'triangle'})},
   noren(t){noise(t,.45,{vol:.13,f:600,to:3200,q:.8});[79,84,88].forEach((m,i)=>tone(mf(m),t+.15+i*.07,.32,{vol:.07,type:'triangle'}))},
   // トップ画面のボタン：あめを置くような「ポン」
+  deal(t){[0,1,2].forEach(i=>noise(t+i*.07,.05,{vol:.12,f:2600+i*500,type:'bandpass'}));[79,84,88,91].forEach((m,i)=>tone(mf(m),t+.24+i*.06,.3,{vol:.09,type:'triangle'}))},
+  star(t,i=0){const m=[84,88,91][i]||91;tone(mf(m),t,.28,{vol:.12,type:'triangle'});tone(mf(m+12),t+.02,.22,{vol:.04})},
   press(t){tone(660,t,.09,{type:'triangle',vol:.2,to:990});tone(1320,t+.03,.12,{vol:.05})},
   swap(t){tone(520,t,.09,{type:'triangle',vol:.22,to:820})},
   bad(t){tone(330,t,.12,{type:'square',vol:.06,to:220});tone(260,t+.11,.16,{type:'square',vol:.06,to:170})},
@@ -811,10 +821,11 @@ function check(){
     const next=level+1;if(next>best){best=next;try{localStorage.setItem('amedama-best2',best)}catch(e){}}
     run.carry=P('bag')?Math.min(moves,5):0;
     play('win');syncPerks();
-    if(mode==='quest'&&level>=QUEST_MAX){runOver=true;questDone=true;try{localStorage.setItem('amedama-quest-clear','1')}catch(e){};areaClear(level).then(ok=>{if(ok)allClear()})}
-    else if(mode==='quest'&&level%4===0)areaClear(level).then(ok=>{if(ok)showCards(null)});
-    // クエストの強化カードはエリアのおわり（4面ごと）だけ。ほかの面はそのまま次へ（ほかの処理は検討中）
-    else if(mode==='quest')stageClear();
+    // クエスト：ステージごとに星（★1〜3）。強化カードはエリアのおわり（4面ごと）と、星が7こたまったとき
+    if(mode==='quest'){const st=starsOf();run.stars+=st;run.sBank+=st;updStar();
+      if(level>=QUEST_MAX){runOver=true;questDone=true;try{localStorage.setItem('amedama-quest-clear','1')}catch(e){};areaClear(level,st).then(ok=>{if(ok)allClear()})}
+      else if(level%4===0)areaClear(level,st).then(ok=>{if(ok)cardFlow(`${AREAS[(level-1)>>2][0]} クリア！`,'お店クリアのごほうび！ひとつ選んでね',starReward)});
+      else stageClear(st)}
     else showCards(null);
   }else if(moves<=0){
     runOver=true;play('lose');
@@ -840,7 +851,7 @@ function ask(msg,yes){
     else{$('dlg').classList.remove('on');$('dC').innerHTML=''}};
   $('askY').focus();
 }
-function dialog(t,m,b,fn){$('dB').hidden=false;$('dT').textContent=t;$('dM').textContent=m;$('dB').textContent=b;$('dB').onclick=()=>{$('dlg').classList.remove('on');fn()};$('dlg').classList.add('on');$('dB').focus()}
+function dialog(t,m,b,fn){document.querySelectorAll('.dlg .xtra').forEach(x=>x.remove());$('dB').hidden=false;$('dT').textContent=t;$('dM').textContent=m;$('dB').textContent=b;$('dB').onclick=()=>{$('dlg').classList.remove('on');fn()};$('dlg').classList.add('on');$('dB').focus()}
 function pickCards(){
   const w=[60,30+level*2,8+level*1.5],pool=[],out=[];
   for(const cd of CARDS){
@@ -857,20 +868,35 @@ function pickCards(){
   return out;
 }
 const val=(v,c)=>typeof v==='function'?v(c):v;
-function showCards(got){
-  const cs=pickCards();
-  dialog(mode==='quest'?`${AREAS[Math.min(5,(level-1)>>2)][0]} クリア！`:`レベル${level} クリア！`,(mode==='quest'?'お店クリアのごほうび！ひとつ選んでね':'ごほうびをひとつ選んでね')+(run.carry?`（手数${run.carry}を持ち越し）`:''),'',()=>{});
-  if(got){const g=document.createElement('p');g.className='got';g.textContent='おまけ：'+got.name+'を手に入れた！';$('dM').before(g)}
+// 強化カードを3枚から1枚選ぶ。pre は見出しの下に出す追加の表示
+function cardFlow(title,msg,next,pre='',seDelay=0){
+  const cs=pickCards();setTimeout(()=>play('deal'),seDelay);
+  dialog(title,msg+(run.carry?`（手数${run.carry}を持ち越し）`:''),'',()=>{});
+  if(pre)$('dM').insertAdjacentHTML('beforebegin',pre);
   $('dB').hidden=true;
   $('dC').innerHTML=cs.map(({cd,c},i)=>`<button class="cc" data-i="${i}" style="--rc:${RAR[cd.r].c}"><span class="rar">${RAR[cd.r].n}</span>${cd.ic(c)}<b>${val(cd.name,c)}</b><small>${val(cd.desc,c)}</small></button>`).join('');
   $('dC').querySelectorAll('.cc').forEach(b=>b.onclick=()=>{
     const {cd,c}=cs[+b.dataset.i];
     if(cd.id==='color')run.colorMul[c]++;
     else{run.perks[cd.id]=P(cd.id)+1;if(cd.id==='five')T=5}
-    play('make');$('dlg').classList.remove('on');$('dC').innerHTML='';document.querySelectorAll('.dlg .got').forEach(x=>x.remove());level++;enterLevel();
+    play('make');$('dlg').classList.remove('on');$('dC').innerHTML='';document.querySelectorAll('.dlg .xtra').forEach(x=>x.remove());syncPerks();next();
   });
   $('dC').querySelector('.cc')?.focus();
 }
+const goNext=()=>{level++;enterLevel()};
+function showCards(got){
+  cardFlow(mode==='quest'?`${AREAS[Math.min(5,(level-1)>>2)][0]} クリア！`:`レベル${level} クリア！`,mode==='quest'?'お店クリアのごほうび！ひとつ選んでね':'ごほうびをひとつ選んでね',goNext,
+    got?`<p class="got xtra">おまけ：${got.name}を手に入れた！</p>`:'')}
+// ===== ステージの星（クエスト）：クリアしたときの残り手数で ★1〜3。7こたまるごとに強化カード =====
+const STAR_NEED=7;
+function starsOf(){const r=moves/Math.max(1,run.m0);return r>=.35?3:r>=.15?2:1}
+const starsHTML=n=>`<p class="stars xtra" role="img" aria-label="星${n}つ">${[0,1,2].map(i=>`<i class="${i<n?'on':''}">★</i>`).join('')}</p>`;
+function starSE(n){const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;for(let i=0;i<n;i++)setTimeout(()=>play('star',i),rm?i*120:80+i*250)}
+function updStar(){$('stStar').textContent=`★${run.stars}（`+(run.sBank>=STAR_NEED?'ごほうび たまった！':`ごほうびまで あと${STAR_NEED-run.sBank}`)+'）'}
+// 星が7こたまっていれば、強化カードをもう1枚
+function starReward(){
+  if(run.sBank>=STAR_NEED){run.sBank-=STAR_NEED;updStar();cardFlow(`星が${STAR_NEED}こ たまった！`,'星のごほうび！ひとつ選んでね',goNext)}
+  else goNext()}
 let owned=new Set();
 try{owned=new Set(JSON.parse(localStorage.getItem('amedama-unlock')||'[]'))}catch(e){}
 function saveCol(){try{localStorage.setItem('amedama-unlock',JSON.stringify([...owned]));localStorage.setItem('amedama-sel',JSON.stringify({bgm:normalTrack,skin}))}catch(e){}}
@@ -886,7 +912,7 @@ function syncCol(){
   // クエスト中はきせかえを隠し、いまのステージの情報を出す
   const q=mode==='quest';$('dressCard').hidden=q;$('stageCard').hidden=!q;
   if(q){const ai=Math.min(AREAS.length-1,Math.floor((level-1)/4)),a=AREAS[ai];
-    $('stArea').textContent=a[0];$('stNo').textContent='ステージ '+level+' / '+QUEST_MAX+'（このお店 '+((level-1)%4+1)+'/4）';
+    $('stArea').textContent=a[0];updStar();$('stNo').textContent='ステージ '+level+' / '+QUEST_MAX+'（このお店 '+((level-1)%4+1)+'/4）';
     $('stSkin').textContent=(SKINS.find(x=>x.id===a[1])||{}).name||'';$('stBgm').textContent=(TRACKS.find(x=>x.id===a[2])||{}).name||'';
     // スタンプカード：クリアしたエリアにはハンコ、いまのお店は点線
     const done=Math.floor((level-(finished&&score>=target()?0:1))/4);
@@ -927,9 +953,11 @@ function updateDanger(){
   let msg='',cls='';if(moves===1&&!warned1){warned1=true;warned5=true;msg='ラストチャンス！';cls='warnLast'}else if(moves<=5&&!warned5){warned5=true;msg='残り '+moves+' 手！';cls='warnOnce'}
   if(msg){const box=$('mvBox');box.classList.remove('warnOnce','warnLast');void box.offsetWidth;box.classList.add(cls);const d=document.createElement('div');d.className='warningText';d.textContent=msg;board.append(d);setTimeout(()=>d.remove(),1250);play('select')}
 }
-function stageClear(){$('dC').innerHTML='';
-  dialog(`ステージ${level} クリア！`,`このお店のクリアまで あと${4-level%4}面`+(run.carry?`（手数${run.carry}を持ち越し）`:''),'つぎのステージへ',()=>{level++;enterLevel()})}
-function allClear(){syncCol();dialog('クエスト全クリア！','','',()=>{});$('dB').hidden=true;$('dM').innerHTML='エンドレスモードが解放されました！<br>つぎはどうする？';
+function stageClear(st){$('dC').innerHTML='';starSE(st);
+  if(run.sBank>=STAR_NEED){run.sBank-=STAR_NEED;updStar();cardFlow(`ステージ${level} クリア！`,`星が${STAR_NEED}こ たまった！ごほうびをひとつ選んでね`,goNext,starsHTML(st),st*250+250);return}
+  dialog(`ステージ${level} クリア！`,`このお店のクリアまで あと${4-level%4}面`+(run.carry?`（手数${run.carry}を持ち越し）`:''),'つぎのステージへ',goNext);
+  $('dM').insertAdjacentHTML('beforebegin',starsHTML(st)+`<p class="sbank xtra">ごほうびまで 星 ${run.sBank} / ${STAR_NEED}</p>`)}
+function allClear(){syncCol();dialog('クエスト全クリア！','','',()=>{});$('dB').hidden=true;$('dM').innerHTML='エンドレスモードが解放されました！<br>つぎはどうする？';$('dM').insertAdjacentHTML('beforebegin',`<p class="sbank xtra">あつめた星 ★${run.stars} / ${QUEST_MAX*3}</p>`);
       // 全クリア後は「エンドレスへ」と「トップへ」から選ぶ
       $('dC').innerHTML='<div class="askb"><button id="acE">エンドレスへ</button><button id="acT" class="ghost">トップへ</button></div>';
       $('acE').onclick=()=>{$('dC').innerHTML='';switchMode('endless')};$('acT').onclick=()=>{$('dC').innerHTML='';showTop()};$('acE').focus();}
@@ -946,12 +974,12 @@ let fxSeq=0,skipFx=null;
 // ms待つ。演出の画面を押すか、Enter・スペースで飛ばせる
 function hold(ms){return new Promise(r=>{let t;const done=()=>{clearTimeout(t);skipFx=null;r()};t=setTimeout(done,ms);skipFx=done})}
 function resetFx(){fxSeq++;busy=false;if(skipFx)skipFx();const ov=$('areaFx');ov.hidden=true;ov.innerHTML='';ov.className='areaFx';duck(false)}
-async function areaClear(lv){
+async function areaClear(lv,st=0){
   // 演出のあいだは盤面・トップへ・はじめからはしる を受け付けない
   const seq=fxSeq,ai=(lv-1)>>2,ov=$('areaFx');busy=true;
-  ov.className='areaFx clr';ov.innerHTML=`<div><p class="acT">${AREAS[ai][0]}<br>クリア！</p>${hanko(ai,'big')}</div>`;ov.hidden=false;duck(true);
+  ov.className='areaFx clr';ov.innerHTML=`<div><p class="acT">${AREAS[ai][0]}<br>クリア！</p>${hanko(ai,'big')}${st?starsHTML(st):''}</div>`;ov.hidden=false;duck(true);
   await wait(380);if(seq!==fxSeq)return false;
-  play('stamp');ov.querySelector('.hanko').classList.add('on');const sd=$('stDots').children[ai];if(sd)sd.className='hanko on';
+  play('stamp');ov.querySelector('.hanko').classList.add('on');if(st)starSE(st);const sd=$('stDots').children[ai];if(sd)sd.className='hanko on';
   await hold(1500);if(seq!==fxSeq)return false;
   ov.hidden=true;ov.innerHTML='';busy=false;return true}
 async function noren(lv){
@@ -969,7 +997,7 @@ async function enterLevel(){
   duck(false);start()}
 $('areaFx').onclick=()=>{if(skipFx)skipFx()};
 document.addEventListener('keydown',e=>{if($('areaFx').hidden||!skipFx)return;if(e.key==='Enter'||e.key===' '||e.key==='Escape'){e.preventDefault();e.stopPropagation();skipFx()}},true);
-function newRun(){resetFx();run={perks:{},colorMul:[1,1,1,1,1,1],carry:0};T=6;level=1;$('dC').innerHTML='';enterLevel()}
+function newRun(){resetFx();run={perks:{},colorMul:[1,1,1,1,1,1],carry:0,stars:0,sBank:0,m0:20};T=6;level=1;$('dC').innerHTML='';enterLevel()}
 function syncPerks(){
   const pk=Object.entries(run.perks).map(([id,n])=>{const cd=CARDS.find(c=>c.id===id);return `<span style="--rc:${RAR[cd.r].c}">${cd.name}${n>1?' ×'+n:''}</span>`});
   run.colorMul.forEach((m,i)=>{if(m>1)pk.push(`<span style="--rc:${COL[i]}">${CNAME[i]}あめ好き${m>2?' ×'+(m-1):''}</span>`)});
@@ -988,7 +1016,7 @@ function start(){
   if(mode==='quest'){const a=AREAS[Math.min(AREAS.length-1,Math.floor((level-1)/4))];normalTrack=a[2];setSkin(a[1]);$('areaLabel').textContent=a[0]+' ｜ '+level+'/'+QUEST_MAX;}else{$('areaLabel').textContent='限界に挑戦！';if(level===1){normalTrack='yokocho';setSkin('ame')}}
   if(curTrack.id!==normalTrack)setTrack(normalTrack);syncCol();
   els.forEach(e=>e.remove());els.clear();B=[];sel=null;score=0;
-  moves=Math.max(8,MOVES+3*P('moves')-3*P('risky')+run.carry);
+  moves=Math.max(8,MOVES+3*P('moves')-3*P('risky')+run.carry);run.m0=moves;
   for(let r=0;r<N;r++){B[r]=[];for(let c=0;c<N;c++){let t;
     do{t=rnd()}while((c>=2&&B[r][c-1].t===t&&B[r][c-2].t===t)||(r>=2&&B[r-1][c].t===t&&B[r-2][c].t===t));
     const p=mk(t);p.spawn=r-N;B[r][c]=p}}
