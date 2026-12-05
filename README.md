@@ -22,6 +22,7 @@
 | [ROADMAP.md](ROADMAP.md) | 今後の更新案・優先順位 |
 | [CHANGELOG.md](CHANGELOG.md) | バージョン別変更履歴 |
 | [AGENTS.md](AGENTS.md) | 人間・AIの共同開発ルール |
+| [docs/proposals/logo-layout.html](docs/proposals/logo-layout.html) | タイトルロゴの版組案（提案のみ・採用検討中。ゲーム本編は未実装） |
 | [docs/test-plan.md](docs/test-plan.md) | 検証計画と過去の確認状況 |
 
 ## 共同開発
@@ -30,4 +31,4 @@
 
 ## 公開・検証状況
 
-GitHubリポジトリは公開。ゲームは GitHub Pages で公開しています：**https://air-nakamoto.github.io/amedama-yokocho/** （2026-12-05公開。mainの内容が自動で反映されます）。mainにはv2_13以降の未リリースの変更（トップ画面など）が入っています。詳細は [CHANGELOG.md](CHANGELOG.md)。v2_13の全24面通し、エンドレス切替、音と実機表示の網羅的検証は未完了です。
+GitHubリポジトリは公開。ゲームは GitHub Pages で公開しています：**https://air-nakamoto.github.io/amedama-yokocho/** （2026-12-05公開。mainの内容が自動で反映されます）。mainにはv2_13以降の未リリースの変更（トップ画面、エリアの区切り演出、ステージの星など）が入っています。タイトルロゴは版組案を検討中です（[案の見本](docs/proposals/logo-layout.html)、ゲームには未実装）。詳細は [CHANGELOG.md](CHANGELOG.md)。v2_13の全24面通し、エンドレス切替、音と実機表示の網羅的検証は未完了です。
