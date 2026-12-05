@@ -279,7 +279,8 @@ header p{margin:0;color:var(--sub);font-size:15px}
 .areaFx .stars{margin:14px 0 0}
 @keyframes starIn{from{transform:scale(0) rotate(-40deg);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.stars i.on{animation:none}}
-.clog{position:absolute;left:12px;bottom:10px;z-index:2;margin:0;padding:6px 10px;border-radius:10px;background:#00000038;color:#ffffffd9;font-size:12.5px;line-height:1.55;text-align:left;pointer-events:none;font-variant-numeric:tabular-nums}
+.dlgin{position:relative;z-index:1}
+.clog{position:absolute;left:12px;bottom:10px;z-index:0;margin:0;padding:6px 10px;border-radius:10px;background:#00000038;color:#ffffffd9;font-size:12.5px;line-height:1.55;text-align:left;pointer-events:none;font-variant-numeric:tabular-nums}
 .clog span{display:block;white-space:nowrap;animation:clIn .25s ease-out backwards}
 .clog b{color:#ffe27a;font-weight:800}
 @keyframes clIn{from{opacity:0;transform:translateX(-8px)}}
