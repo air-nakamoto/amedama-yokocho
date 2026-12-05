@@ -84,7 +84,7 @@ body.attop #top{display:grid}
 @keyframes fadeIn{from{opacity:0}}
 .acT{font:400 clamp(24px,5vw,40px)/1.2 "Mochiy Pop One",sans-serif;margin:0 0 18px;text-shadow:0 3px 0 #c2184d}
 .hanko.big{width:124px;height:124px;font-size:66px;border-width:6px;background:#fff6ee;opacity:0}
-.hanko.big.on{animation:stampIn .45s cubic-bezier(.2,1.4,.4,1) both}
+.hanko.big.on{animation:stampIn .3s cubic-bezier(.2,1.4,.4,1) both}
 @keyframes stampIn{0%{opacity:0;transform:scale(2.4) rotate(-22deg)}60%{opacity:1;transform:scale(.92) rotate(-8deg)}100%{opacity:1;transform:scale(1) rotate(-8deg)}}
 .areaFx.nr::before{content:"";position:absolute;left:0;right:0;top:0;height:14px;background:#6b3a26;box-shadow:0 3px 6px #0005;z-index:2;transition:opacity .3s}
 .nL,.nR{position:absolute;top:0;bottom:0;width:50.5%;background:linear-gradient(90deg,#0000 0 88%,#0000001f),var(--nc);animation:norenIn .45s cubic-bezier(.3,1.2,.5,1) both;transition:transform .6s cubic-bezier(.6,0,.3,1)}
@@ -841,7 +841,7 @@ function check(){
     run.carry=P('bag')?Math.min(moves,5):0;
     play('win');syncPerks();
     // クエスト：ステージごとに星（★1〜3）。強化カードはエリアのおわり（4面ごと）と、星が7こたまったとき
-    if(mode==='quest'){const st=starsOf();run.stars+=st;run.sBank+=st;updStar(st,fillAt(st,level%4===0?T_STAMP+.45:T_WIN));
+    if(mode==='quest'){const st=starsOf();run.stars+=st;run.sBank+=st;updStar(st,fillAt(st,level%4===0?T_HIT+T_HK2ST:T_WIN));
       if(level>=QUEST_MAX){runOver=true;questDone=true;try{localStorage.setItem('amedama-quest-clear','1')}catch(e){};areaClear(level,st).then(ok=>{if(ok)allClear()})}
       else if(level%4===0)areaClear(level,st).then(ok=>{if(ok)cardFlow(`${AREAS[(level-1)>>2][0]} クリア！`,'お店クリアのごほうび！ひとつ選んでね',starReward)});
       else stageClear(st)}
@@ -905,11 +905,12 @@ function cardFlow(title,msg,next,pre='',seDelay=0){
 const goNext=()=>{level++;enterLevel()};
 function showCards(got){
   cardFlow(mode==='quest'?`${AREAS[Math.min(5,(level-1)>>2)][0]} クリア！`:`レベル${level} クリア！`,mode==='quest'?'お店クリアのごほうび！ひとつ選んでね':'ごほうびをひとつ選んでね',goNext,
-    got?`<p class="got xtra">おまけ：${got.name}を手に入れた！</p>`:'',mode==='quest'?0:T_WIN*1000)}
+    got?`<p class="got xtra">おまけ：${got.name}を手に入れた！</p>`:'',mode==='quest'?0:T_DEAL_E*1000)}
 // ===== ステージの星（クエスト）：クリアしたときの残り手数で ★1〜3。7こたまるごとに強化カード =====
 const STAR_NEED=7;
-// 音の順番：クリア音（約1.1秒）→ 星を1つずつ → ためる枠に入る → カード
-const T_WIN=1.1,T_STAR=.22,T_FILL=.15,T_STAMP=1.1;
+// 音の順番：クリア音 → (ハンコ) → 星を1つずつ → ためる枠に入る → カード（音テストで開発者が選んだ「かなり速い」間合い）
+// T_WIN：ステージクリアで星が出はじめる時刻。ハンコは T_HKGO に動き出し、当たる瞬間（動きの60%）の T_HIT に「トンッ」、その T_HK2ST 後に星
+const T_WIN=.45,T_STAR=.13,T_FILL=.12,T_HKGO=.2,T_HKDUR=.3,T_HIT=T_HKGO+T_HKDUR*.6,T_HK2ST=.2,T_DEAL_E=.7;
 function starsOf(){const r=moves/Math.max(1,run.m0);return r>=.35?3:r>=.15?2:1}
 const starsHTML=(n,base=T_WIN)=>`<p class="stars xtra" role="img" aria-label="星${n}つ">${[0,1,2].map(i=>i<n?`<i class="on" style="animation-delay:${(base+i*T_STAR).toFixed(2)}s">★</i>`:'<i>★</i>').join('')}</p>`;
 function starSE(n,base=T_WIN){for(let i=0;i<n;i++)setTimeout(()=>play('star',i),(base+i*T_STAR)*1000)}
@@ -1008,10 +1009,12 @@ function resetFx(){fxSeq++;busy=false;if(skipFx)skipFx();const ov=$('areaFx');ov
 async function areaClear(lv,st=0){
   // 演出のあいだは盤面・トップへ・はじめからはしる を受け付けない
   const seq=fxSeq,ai=(lv-1)>>2,ov=$('areaFx');busy=true;
-  ov.className='areaFx clr';ov.innerHTML=`<div><p class="acT">${AREAS[ai][0]}<br>クリア！</p>${hanko(ai,'big')}${st?starsHTML(st,T_STAMP+.45):''}</div>`;ov.hidden=false;duck(true);
-  await wait(T_STAMP*1000);if(seq!==fxSeq)return false;
-  play('stamp');ov.querySelector('.hanko').classList.add('on');if(st)starSE(st,.45);const sd=$('stDots').children[ai];if(sd)sd.className='hanko on';
-  await hold(Math.max(1500,(.45+st*T_STAR+.6)*1000));if(seq!==fxSeq)return false;
+  ov.className='areaFx clr';ov.innerHTML=`<div><p class="acT">${AREAS[ai][0]}<br>クリア！</p>${hanko(ai,'big')}${st?starsHTML(st,T_HIT+T_HK2ST):''}</div>`;ov.hidden=false;duck(true);
+  // ハンコは先に動き出し、当たった瞬間に「トンッ」
+  await wait(T_HKGO*1000);if(seq!==fxSeq)return false;ov.querySelector('.hanko').classList.add('on');
+  await wait((T_HIT-T_HKGO)*1000);if(seq!==fxSeq)return false;
+  play('stamp');if(st)starSE(st,T_HK2ST);const sd=$('stDots').children[ai];if(sd)sd.className='hanko on';
+  await hold(Math.max(1500,(T_HK2ST+st*T_STAR+.6)*1000));if(seq!==fxSeq)return false;
   ov.hidden=true;ov.innerHTML='';busy=false;return true}
 async function noren(lv){
   const seq=fxSeq,ai=(lv-1)>>2,x=AREA_FX[ai],ov=$('areaFx');busy=true;
