@@ -77,6 +77,30 @@ body.attop #top{display:grid}
 #tpX{margin-top:16px;width:100%}
 .tpin .note{margin:10px 0 0}
 @media(max-width:600px){.fl.lo{display:none}.fl{opacity:.45;width:calc(var(--s)*.7);height:calc(var(--s)*.7)}.tgirl img{width:136px;height:136px}.bub{margin-bottom:64px}}
+/* エリアの区切り：おわりはハンコ、はじまりはのれん */
+.areaFx{position:absolute;inset:0;z-index:12;border-radius:22px;overflow:hidden;display:grid;place-items:center;cursor:pointer;color:#fff;text-align:center}
+.areaFx[hidden]{display:none}
+.areaFx.clr{background:#2a0f1ad9;animation:fadeIn .25s both}
+@keyframes fadeIn{from{opacity:0}}
+.acT{font:400 clamp(24px,5vw,40px)/1.2 "Mochiy Pop One",sans-serif;margin:0 0 18px;text-shadow:0 3px 0 #c2184d}
+.hanko.big{width:124px;height:124px;font-size:66px;border-width:6px;background:#fff6ee;opacity:0}
+.hanko.big.on{animation:stampIn .45s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes stampIn{0%{opacity:0;transform:scale(2.4) rotate(-22deg)}60%{opacity:1;transform:scale(.92) rotate(-8deg)}100%{opacity:1;transform:scale(1) rotate(-8deg)}}
+.areaFx.nr::before{content:"";position:absolute;left:0;right:0;top:0;height:14px;background:#6b3a26;box-shadow:0 3px 6px #0005;z-index:2;transition:opacity .3s}
+.nL,.nR{position:absolute;top:0;bottom:0;width:50.5%;background:linear-gradient(90deg,#0000 0 88%,#0000001f),var(--nc);animation:norenIn .45s cubic-bezier(.3,1.2,.5,1) both;transition:transform .6s cubic-bezier(.6,0,.3,1)}
+.nL{left:0}.nR{right:0}
+.nL::after,.nR::after{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;background:#0002}
+@keyframes norenIn{from{transform:translateY(-100%)}}
+.areaFx.open .nL{transform:translateX(-102%)}.areaFx.open .nR{transform:translateX(102%)}
+.areaFx.open::before,.areaFx.open .nin{opacity:0}
+.nin{position:relative;z-index:3;display:grid;justify-items:center;gap:4px;padding:24px 16px 16px;animation:fadeIn .4s .25s both;transition:opacity .25s}
+.crest{width:64px;height:64px;border-radius:50%;background:#fff;color:var(--nc);display:grid;place-items:center;font:700 36px/1 "Kaisei Decol","Yu Mincho",serif}
+.nT{font:400 clamp(26px,6vw,44px)/1.15 "Mochiy Pop One",sans-serif;margin:8px 0 0;text-shadow:0 3px 0 #0003;text-wrap:balance}
+.nS{margin:0;font-weight:800;opacity:.9}
+.nG{display:flex;align-items:center;gap:8px;margin-top:10px;max-width:440px;text-align:left}
+.nG img{width:72px;height:72px;object-fit:contain;flex:none}
+.nG p{margin:0;background:#fff;color:#3b1b22;border-radius:14px 14px 14px 4px;padding:8px 12px;font-size:14px;line-height:1.5}
+.nin small{font-size:12px;opacity:.8;margin-top:8px}
 </style></head>
 <body class="attop">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -216,6 +240,7 @@ header p{margin:0;color:var(--sub);font-size:15px}
 <div class="trayout" id="tray">
  <div class="board" id="board" aria-label="パズル盤面"><div class="fx" id="fx"></div></div>
  <div class="dlg" id="dlg" role="dialog" aria-live="polite"><div class="dlgin"><h2 id="dT"></h2><p id="dM"></p><div id="dC" class="cards"></div><button id="dB"></button></div></div>
+ <div class="areaFx" id="areaFx" hidden></div>
 </div>
 
 <style>
@@ -250,9 +275,12 @@ header p{margin:0;color:var(--sub);font-size:15px}
 .stg{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin:0 0 8px}
 .stg b{font:400 18px/1.3 "Mochiy Pop One",sans-serif;color:var(--acc)}
 .stg span{font-size:14px;color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap}
-.dots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:0 0 10px}
-.dots i{height:8px;border-radius:99px;background:light-dark(#ffd0dc,#4a2034);display:flex;gap:2px;overflow:hidden}
-.dots i b{flex:1;background:transparent}.dots i b.on{background:var(--acc)}
+.dots{display:flex;justify-content:space-between;gap:4px;margin:2px 0 12px}
+/* ハンコ：エリアごとの1文字。押したものは朱色、いまのお店は点線 */
+.hanko{display:inline-grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%;border:2.5px solid currentColor;color:#d6303f;font:700 20px/1 "Kaisei Decol","Yu Mincho",serif;transform:rotate(-8deg)}
+.hanko.on{background:light-dark(#fff,#ffffff14)}
+.hanko.cur{color:var(--acc);border-style:dashed;transform:none}
+.hanko.off{color:light-dark(#e4b3c0,#6a3a4c);border-style:dashed;transform:none}
 .stinfo{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:4px 8px;margin:0;font-size:14px}
 .stinfo dt{color:var(--sub);font-size:13px}.stinfo dd{margin:0;font-weight:800}
 </style>
@@ -269,7 +297,7 @@ header p{margin:0;color:var(--sub);font-size:15px}
  </div>
  <div class="card" id="stageCard" hidden><h3>いまのステージ</h3>
   <p class="stg"><b id="stArea"></b><span id="stNo"></span></p>
-  <div class="dots" id="stDots" aria-hidden="true"></div>
+  <div class="dots" id="stDots" aria-label="スタンプカード"></div>
   <dl class="stinfo"><dt>あめ</dt><dd id="stSkin"></dd><dt>BGM</dt><dd id="stBgm"></dd></dl>
  </div>
  <div class="card" id="dressCard"><h3>きせかえ</h3>
@@ -338,7 +366,7 @@ function audio(){
   try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return false}
   mG=AC.createGain();mG.gain.value=.8;mG.connect(AC.destination);
   seG=AC.createGain();seG.gain.value=seOn?.55:0;seG.connect(mG);
-  bgG=AC.createGain();bgG.gain.value=bgOn?.22:0;bgG.connect(mG);
+  bgG=AC.createGain();bgG.gain.value=bgmLevel();bgG.connect(mG);
   noiseBuf=AC.createBuffer(1,AC.sampleRate*.6,AC.sampleRate);
   const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   startBGM();return true;
@@ -358,6 +386,10 @@ function noise(t,dur,{vol=.2,f=2000,q=1,to=null,dest=seG,type='bandpass'}={}){
 const PENTA=[0,2,4,7,9,12,14,16,19,21,24,26,28];
 const SE={
   select(t){tone(1046,t,.06,{vol:.1,type:'triangle'})},
+  // エリアの区切り：ハンコを押す「トンッ」、のれんがかかる音、のれんをくぐる音
+  stamp(t){noise(t,.09,{vol:.3,f:400,type:'lowpass'});tone(150,t,.2,{vol:.38,to:60});[84,91].forEach((m,i)=>tone(mf(m),t+.14+i*.09,.35,{vol:.08,type:'triangle'}))},
+  noren0(t){noise(t,.3,{vol:.08,f:1200,to:400,q:.7});tone(mf(72),t+.12,.45,{vol:.07,type:'triangle'});tone(mf(79),t+.24,.5,{vol:.06,type:'triangle'})},
+  noren(t){noise(t,.45,{vol:.13,f:600,to:3200,q:.8});[79,84,88].forEach((m,i)=>tone(mf(m),t+.15+i*.07,.32,{vol:.07,type:'triangle'}))},
   // トップ画面のボタン：あめを置くような「ポン」
   press(t){tone(660,t,.09,{type:'triangle',vol:.2,to:990});tone(1320,t+.03,.12,{vol:.05})},
   swap(t){tone(520,t,.09,{type:'triangle',vol:.22,to:820})},
@@ -474,6 +506,9 @@ function playStep(s,t){
     if(m)tone(mf(m+12),t,ST*3,{...o,vol:.06,lp:2500,a:.02});
   }
 }
+let ducked=false;
+const bgmLevel=()=>bgOn&&!ducked?.22:0;
+function duck(on){ducked=on;setGain(bgG,bgmLevel())}
 function setGain(g,v){if(AC)g.gain.setTargetAtTime(v,AC.currentTime,.05)}
 function syncAudioBtns(){
   $('bgmB').textContent='BGM：'+(bgOn?'オン':'オフ');$('bgmB').setAttribute('aria-pressed',bgOn);
@@ -776,10 +811,9 @@ function check(){
     const next=level+1;if(next>best){best=next;try{localStorage.setItem('amedama-best2',best)}catch(e){}}
     run.carry=P('bag')?Math.min(moves,5):0;
     play('win');syncPerks();
-    if(mode==='quest'&&level>=QUEST_MAX){runOver=true;questDone=true;try{localStorage.setItem('amedama-quest-clear','1')}catch(e){};syncCol();dialog('クエスト全クリア！','','',()=>{});$('dB').hidden=true;$('dM').innerHTML='エンドレスモードが解放されました！<br>つぎはどうする？';
-      // 全クリア後は「エンドレスへ」と「トップへ」から選ぶ
-      $('dC').innerHTML='<div class="askb"><button id="acE">エンドレスへ</button><button id="acT" class="ghost">トップへ</button></div>';
-      $('acE').onclick=()=>{$('dC').innerHTML='';switchMode('endless')};$('acT').onclick=()=>{$('dC').innerHTML='';showTop()};$('acE').focus();}else showCards(null);
+    if(mode==='quest'&&level>=QUEST_MAX){runOver=true;questDone=true;try{localStorage.setItem('amedama-quest-clear','1')}catch(e){};areaClear(level).then(ok=>{if(ok)allClear()})}
+    else if(mode==='quest'&&level%4===0)areaClear(level).then(ok=>{if(ok)showCards(null)});
+    else showCards(null);
   }else if(moves<=0){
     runOver=true;play('lose');
     const own=Object.entries(run.perks).map(([id,n])=>{const cd=CARDS.find(c=>c.id===id);return (cd?cd.name:id)+(n>1?'×'+n:'')});
@@ -831,7 +865,7 @@ function showCards(got){
     const {cd,c}=cs[+b.dataset.i];
     if(cd.id==='color')run.colorMul[c]++;
     else{run.perks[cd.id]=P(cd.id)+1;if(cd.id==='five')T=5}
-    play('make');$('dlg').classList.remove('on');$('dC').innerHTML='';document.querySelectorAll('.dlg .got').forEach(x=>x.remove());level++;start();
+    play('make');$('dlg').classList.remove('on');$('dC').innerHTML='';document.querySelectorAll('.dlg .got').forEach(x=>x.remove());level++;enterLevel();
   });
   $('dC').querySelector('.cc')?.focus();
 }
@@ -845,20 +879,21 @@ function syncCol(){
   const seg=(list,k,cur)=>list.map((x,i)=>{const ok=mode==='endless'&&questDone||i===0||owned.has(k+':'+x.id)||mode==='quest';return `<button class="sg" data-k="${k}" data-id="${x.id}" aria-pressed="${cur===x.id}" ${ok&&mode==='endless'&&!finished?'':'disabled'}>${ok?x.name:'？？？'}</button>`}).join('');
   $('bgmSel').innerHTML=seg(TRACKS,'bgm',normalTrack);$('skinSel').innerHTML=seg(SKINS,'skin',skin);
   document.querySelectorAll('.sg:not([disabled])').forEach(b=>b.onclick=()=>{audio();
-    if(b.dataset.k==='bgm'){normalTrack=b.dataset.id;if(!inDanger)setTrack(normalTrack);if(!bgOn){bgOn=true;setGain(bgG,.22);syncAudioBtns()}}else setSkin(b.dataset.id);saveCol();syncCol()});
+    if(b.dataset.k==='bgm'){normalTrack=b.dataset.id;if(!inDanger)setTrack(normalTrack);if(!bgOn){bgOn=true;setGain(bgG,bgmLevel());syncAudioBtns()}}else setSkin(b.dataset.id);saveCol();syncCol()});
   $('colMsg').textContent='好きな駒・BGMで遊べます。';
   // クエスト中はきせかえを隠し、いまのステージの情報を出す
   const q=mode==='quest';$('dressCard').hidden=q;$('stageCard').hidden=!q;
   if(q){const ai=Math.min(AREAS.length-1,Math.floor((level-1)/4)),a=AREAS[ai];
-    $('stArea').textContent=a[0];$('stNo').textContent='ステージ '+level+' / '+QUEST_MAX;
+    $('stArea').textContent=a[0];$('stNo').textContent='ステージ '+level+' / '+QUEST_MAX+'（このお店 '+((level-1)%4+1)+'/4）';
     $('stSkin').textContent=(SKINS.find(x=>x.id===a[1])||{}).name||'';$('stBgm').textContent=(TRACKS.find(x=>x.id===a[2])||{}).name||'';
-    // 6エリア×4ステージの進み具合
-    $('stDots').innerHTML=AREAS.map((_,i)=>'<i>'+[0,1,2,3].map(j=>'<b class="'+(i*4+j<level?'on':'')+'"></b>').join('')+'</i>').join('')}
+    // スタンプカード：クリアしたエリアにはハンコ、いまのお店は点線
+    const done=Math.floor((level-(finished&&score>=target()?0:1))/4);
+    $('stDots').innerHTML=AREAS.map((_,i)=>hanko(i,i<done?'on':i===ai?'cur':'off')).join('')}
 }
 function switchMode(m){if(busy||(m==='endless'&&!questDone))return;mode=m;$('dlg').classList.remove('on');newRun()}
 // ===== トップ画面 =====
 let runOver=false;
-function showTop(){clearHint();finished=true;inDanger=false;$('dlg').classList.remove('on');$('dC').innerHTML='';setSkin('ame');setTrack('title');document.body.classList.add('attop');scrollTo(0,0);if(!$('tMenu').hidden)$('tQuest').focus()}
+function showTop(){resetFx();clearHint();finished=true;inDanger=false;$('dlg').classList.remove('on');$('dC').innerHTML='';setSkin('ame');setTrack('title');document.body.classList.add('attop');scrollTo(0,0);if(!$('tMenu').hidden)$('tQuest').focus()}
 function startMode(m){if(m==='endless'&&!questDone)return;mode=m;closePanel();document.body.classList.remove('attop');scrollTo(0,0);newRun()}
 $('topB').onclick=()=>{if(busy)return;if(runOver||!B.length)showTop();else ask('いまの はしりをやめて、トップへ戻りますか？',showTop)};
 // 最初の一押しで音を有効にし、トップ用BGMを鳴らしてメニューを出す。ボタン以外の場所を押してもよい
@@ -890,7 +925,47 @@ function updateDanger(){
   let msg='',cls='';if(moves===1&&!warned1){warned1=true;warned5=true;msg='ラストチャンス！';cls='warnLast'}else if(moves<=5&&!warned5){warned5=true;msg='残り '+moves+' 手！';cls='warnOnce'}
   if(msg){const box=$('mvBox');box.classList.remove('warnOnce','warnLast');void box.offsetWidth;box.classList.add(cls);const d=document.createElement('div');d.className='warningText';d.textContent=msg;board.append(d);setTimeout(()=>d.remove(),1250);play('select')}
 }
-function newRun(){run={perks:{},colorMul:[1,1,1,1,1,1],carry:0};T=6;level=1;$('dC').innerHTML='';start()}
+function allClear(){syncCol();dialog('クエスト全クリア！','','',()=>{});$('dB').hidden=true;$('dM').innerHTML='エンドレスモードが解放されました！<br>つぎはどうする？';
+      // 全クリア後は「エンドレスへ」と「トップへ」から選ぶ
+      $('dC').innerHTML='<div class="askb"><button id="acE">エンドレスへ</button><button id="acT" class="ghost">トップへ</button></div>';
+      $('acE').onclick=()=>{$('dC').innerHTML='';switchMode('endless')};$('acT').onclick=()=>{$('dC').innerHTML='';showTop()};$('acE').focus();}
+// ===== エリアの区切り：おわりはスタンプカードにハンコ、はじまりはのれんをくぐる =====
+const AREA_FX=[
+ {stamp:'駄',noren:'#e8445f',line:'いらっしゃい！まずはうちの店から、ゆっくりね♪'},
+ {stamp:'園',noren:'#d65f96',line:'ぷにぷにの動物グミがお出迎え！くまとうさぎ、見分けてね'},
+ {stamp:'祭',noren:'#2d4f9e',line:'お祭りだよ！和菓子の屋台がずらり〜'},
+ {stamp:'商',noren:'#4b3aa8',line:'ピコピコ商店街へようこそ！ドットの駒に目をこらしてね'},
+ {stamp:'夜',noren:'#4d4752',line:'しーっ…夜ふけの横丁は、ちょっと見えにくいよ'},
+ {stamp:'工',noren:'#7a1630',line:'ここが最後のあめ玉工房。いっしょに最後まではしろう！'}];
+const hanko=(i,cls='')=>`<span class="hanko ${cls}">${AREA_FX[i].stamp}</span>`;
+let fxSeq=0,skipFx=null;
+// ms待つ。演出の画面を押すか、Enter・スペースで飛ばせる
+function hold(ms){return new Promise(r=>{let t;const done=()=>{clearTimeout(t);skipFx=null;r()};t=setTimeout(done,ms);skipFx=done})}
+function resetFx(){fxSeq++;busy=false;if(skipFx)skipFx();const ov=$('areaFx');ov.hidden=true;ov.innerHTML='';ov.className='areaFx';duck(false)}
+async function areaClear(lv){
+  // 演出のあいだは盤面・トップへ・はじめからはしる を受け付けない
+  const seq=fxSeq,ai=(lv-1)>>2,ov=$('areaFx');busy=true;
+  ov.className='areaFx clr';ov.innerHTML=`<div><p class="acT">${AREAS[ai][0]}<br>クリア！</p>${hanko(ai,'big')}</div>`;ov.hidden=false;duck(true);
+  await wait(380);if(seq!==fxSeq)return false;
+  play('stamp');ov.querySelector('.hanko').classList.add('on');const sd=$('stDots').children[ai];if(sd)sd.className='hanko on';
+  await hold(1500);if(seq!==fxSeq)return false;
+  ov.hidden=true;ov.innerHTML='';busy=false;return true}
+async function noren(lv){
+  const seq=fxSeq,ai=(lv-1)>>2,x=AREA_FX[ai],ov=$('areaFx');busy=true;
+  ov.className='areaFx nr';ov.style.setProperty('--nc',x.noren);
+  ov.innerHTML=`<div class="nL"></div><div class="nR"></div><div class="nin"><span class="crest">${x.stamp}</span><p class="nT">${AREAS[ai][0]}</p><p class="nS">ステージ ${ai*4+1}〜${ai*4+4}</p><div class="nG"><img alt="看板娘" src="${$('tImg').src}"><p>${x.line}</p></div><small>タップで すすむ</small></div>`;
+  ov.hidden=false;duck(true);play('noren0');
+  await hold(2800);if(seq!==fxSeq)return false;
+  ov.classList.add('open');play('noren');busy=false;
+  setTimeout(()=>{if(seq===fxSeq&&ov.classList.contains('open')){ov.hidden=true;ov.innerHTML='';ov.className='areaFx'}},700);
+  return true}
+// 次のレベルへ。クエストで新しいエリアに入るときは、のれんをくぐってから始める
+async function enterLevel(){
+  if(mode==='quest'&&level%4===1){if(!await noren(level))return}
+  duck(false);start()}
+$('areaFx').onclick=()=>{if(skipFx)skipFx()};
+document.addEventListener('keydown',e=>{if($('areaFx').hidden||!skipFx)return;if(e.key==='Enter'||e.key===' '||e.key==='Escape'){e.preventDefault();e.stopPropagation();skipFx()}},true);
+function newRun(){resetFx();run={perks:{},colorMul:[1,1,1,1,1,1],carry:0};T=6;level=1;$('dC').innerHTML='';enterLevel()}
 function syncPerks(){
   const pk=Object.entries(run.perks).map(([id,n])=>{const cd=CARDS.find(c=>c.id===id);return `<span style="--rc:${RAR[cd.r].c}">${cd.name}${n>1?' ×'+n:''}</span>`});
   run.colorMul.forEach((m,i)=>{if(m>1)pk.push(`<span style="--rc:${COL[i]}">${CNAME[i]}あめ好き${m>2?' ×'+(m-1):''}</span>`)});
@@ -938,7 +1013,7 @@ board.addEventListener('pointerup',()=>{
 });
 board.addEventListener('pointercancel',()=>{down=null});
 $('hintB').onclick=()=>{audio();if(!busy&&!finished)showHint()};
-$('bgmB').onclick=()=>{bgOn=!bgOn;try{localStorage.setItem('amedama-bgm',bgOn?'1':'0')}catch(e){}audio();setGain(bgG,bgOn?.22:0);syncAudioBtns()};
+$('bgmB').onclick=()=>{bgOn=!bgOn;try{localStorage.setItem('amedama-bgm',bgOn?'1':'0')}catch(e){}audio();setGain(bgG,bgmLevel());syncAudioBtns()};
 $('seB').onclick=()=>{seOn=!seOn;try{localStorage.setItem('amedama-se',seOn?'1':'0')}catch(e){}audio();setGain(seG,seOn?.55:0);syncAudioBtns();play('select')};
 document.addEventListener('click',e=>{if(e.target.closest('button'))audio()},true);
 syncAudioBtns();
