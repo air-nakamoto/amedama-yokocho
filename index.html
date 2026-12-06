@@ -935,11 +935,30 @@ async function trySwap(a,b){
     if(!m){play('bad');girlSay('bad',{prio:1});swapCells(a,b);await wait(draw(true)*1000+20);busy=false;armHint();return}
     moves--;hud();await applyMatches(m,[a,b]);await cascade();
   }
-  busy=false;check();
-  if(!finished&&moves>0){const c=window.__gc||0;
-    if(gBomb===2)girlSay('bb',{prio:2});else if(c>=5)girlSay('chain5',{prio:2});else if(c>=3)girlSay('chain',{prio:1});else if(gBomb)girlSay('choco',{prio:1});else{const g=__gm,f=__gf,mt=g.includes('b')?'choco':g.includes('x')?'ribbon':g.length?'wrap':'';if(mt&&!gSeen[mt])girlMade(mt);else if(f.length)girlFire(f.includes('x')?'ribbon':'wrap');else if(mt)girlMade(mt)}}
+  busy=false;
+  check((options)=>sayMoveReaction(gBomb,options));
 }
-function check(){
+function sayMoveReaction(bombs,options){
+  const chains=window.__gc||0;
+  if(bombs===2)return girlSay('bb',{prio:2,...options});
+  if(chains>=5)return girlSay('chain5',{prio:2,...options});
+  if(chains>=3)return girlSay('chain',{prio:1,...options});
+  if(bombs)return girlSay('choco',{prio:1,...options});
+  const made=__gm.includes('b')?'choco':__gm.includes('x')?'ribbon':__gm.length?'wrap':'';
+  if(made&&!gSeen[made])return girlMade(made,options);
+  if(__gf.length)return girlFire(__gf.includes('x')?'ribbon':'wrap',options);
+  if(made)return girlMade(made,options);
+}
+function sayClear(key,react){
+  if(!react?.({prio:4,instant:true})){girlSay(key,{prio:4});return}
+  const seq=gSeq, clearedRun=run, clearedLevel=level;
+  setTimeout(()=>{
+    if(seq===gSeq&&run===clearedRun&&level===clearedLevel&&finished&&!document.body.classList.contains('attop')){
+      girlSay(key,{prio:4});
+    }
+  },1000);
+}
+function check(react){
   if(score>=target()||moves<=0){finished=true;clearHint();if(inDanger){inDanger=false;setTrack(normalTrack)}}
   else updateDanger();
   if(score>=target()){
@@ -947,11 +966,11 @@ function check(){
     run.carry=P('bag')?Math.min(moves,5):0;
     play('win');syncPerks();addTot();
     // クエスト：ステージごとに星（★1〜3）。強化カードはエリアのおわり（4面ごと）と、星が7こたまったとき
-    if(mode==='quest'){const st=starsOf();girlSay(level>=QUEST_MAX?'allclear':level%4===0?'areaclear':'clear'+st,{prio:4});run.stars+=st;run.sBank+=st;updStar(st,fillAt(st,level%4===0?T_HIT+T_HK2ST:T_WIN));
+    if(mode==='quest'){const st=starsOf();sayClear(level>=QUEST_MAX?'allclear':level%4===0?'areaclear':'clear'+st,react);run.stars+=st;run.sBank+=st;updStar(st,fillAt(st,level%4===0?T_HIT+T_HK2ST:T_WIN));
       if(level>=QUEST_MAX){runOver=true;questDone=true;try{localStorage.setItem('amedama-quest-clear','1')}catch(e){};areaClear(level,st).then(ok=>{if(ok)allClear()})}
       else if(level%4===0)areaClear(level,st).then(ok=>{if(ok){cardFlow(`${AREAS[(level-1)>>2][0]} クリア！`,'お店クリアのごほうび！ひとつ選んでね',starReward);dlgLog(stageLines(st),0,0)}});
       else stageClear(st)}
-    else{girlSay('clear2',{prio:4});showCards(null)}
+    else{sayClear('clear2',react);showCards(null)}
   }else if(moves<=0){
     runOver=true;play('lose');girlSay('fail',{prio:4});
     const own=Object.entries(run.perks).map(([id,n])=>{const cd=CARDS.find(c=>c.id===id);return (cd?cd.name:id)+(n>1?'×'+n:'')});
@@ -959,7 +978,7 @@ function check(){
     $('dC').innerHTML='';
     dialog('ここまで はしった！',`レベル${level}まで到達（あと ${target()-score} 点でした）`,'もういちど はしる',newRun);
     const sm=document.createElement('p');sm.className='sum';sm.textContent='持っていた強化：'+([...own.filter(x=>!x.startsWith('色')),...cols].join('、')||'なし');$('dC').append(sm);dlgLog(stageLines(0));
-  }else armHint();
+  }else{armHint();react?.()}
   hud();
 }
 // ページ内の確認画面（アーティファクトではブラウザ標準の確認ダイアログが使えないため）
@@ -1219,18 +1238,19 @@ function girlSay(key,{prio=1,text=null,mood:mo=null,emo:em=null,instant=false}={
   if(!instant&&!['sad','angry','rage'].includes(mood))setTimeout(()=>{if(seq===gSeq&&!w.classList.contains('sad'))w.classList.add('talk')},mood==='talk'?0:900);
   p.style.fontSize='';p.textContent=t;{let fs=14;const lh=()=>parseFloat(getComputedStyle(p).lineHeight);while(fs>12&&p.scrollHeight>lh()*3+2){fs-=.5;p.style.fontSize=fs+'px'}} // 3行に収まらないときだけ字を小さく
   const chars=[...t];gBusyTill=now+(instant?0:chars.length*75)+2500;
-  if(instant)return;
+  if(instant)return true;
   let i=0;p.textContent='';
   (function tick(){if(seq!==gSeq)return;i++;p.textContent=chars.slice(0,i).join('');if(i<chars.length)setTimeout(tick,75);else w.classList.remove('talk')})();
+  return true;
 }
 let gSeen={};
 // 特別なあめ：はじめて作った種類は説明、2回目からは共通と種類のセリフをまぜる
-function girlMade(type){const tip=GL.madeTip[type];let t;
+function girlMade(type,options){const tip=GL.madeTip[type];let t;
   if(!gSeen[type]){gSeen[type]=1;t=tip[0]}
   else t=gDraw('made'+type,GL.act.made.lines.concat(tip.slice(1)));
-  girlSay('made',{prio:1,text:t})}
+  return girlSay('made',{prio:1,text:t,...options})}
 // 特別なあめで消えた：共通のドパのセリフと、種類のセリフをまぜる
-function girlFire(type){girlSay('fire',{prio:1,text:gDraw('fire'+type,GL.act.fire.lines.concat(GL.fireTip[type]||[]))})}
+function girlFire(type,options){return girlSay('fire',{prio:1,text:gDraw('fire'+type,GL.act.fire.lines.concat(GL.fireTip[type]||[])),...options})}
 // 強化カード：共通のセリフと、選んだカードの補足をまぜる
 function girlCard(cd,c){const tip=(GL.cardTip[cd.id]||'').replace('{c}',typeof c==='number'?CNAME[c]:'');
   girlSay('card',{prio:4,text:gDraw('card'+cd.id+(c??''),GL.act.card.lines.concat(tip?[tip]:[]))})}
