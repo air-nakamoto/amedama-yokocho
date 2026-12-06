@@ -384,7 +384,7 @@ header p{margin:0;color:var(--sub);font-size:15px}
  <div class="card" id="stageCard" hidden><h3>いまのステージ</h3>
   <p class="stg"><b id="stArea"></b><span id="stNo"></span></p>
   <div class="dots" id="stDots" aria-label="スタンプカード"></div>
-  <div class="sgw"><small>ごほうびの星（7こでカード）</small><div class="sgauge" id="stGauge" role="img"></div></div>
+  <div class="sgw"><small id="stNeedL">ごほうびの星（7こでカード）</small><div class="sgauge" id="stGauge" role="img"></div></div>
   <dl class="stinfo"><dt>星</dt><dd id="stStar"></dd><dt>あめ</dt><dd id="stSkin"></dd><dt>BGM</dt><dd id="stBgm"></dd></dl>
  </div>
  <div class="card" id="dressCard"><h3>きせかえ</h3>
@@ -402,7 +402,7 @@ header p{margin:0;color:var(--sub);font-size:15px}
    <li><span class="ri" data-t="3" data-sp="h"></span><span>4つ並べると「包み紙あめ」。消すと包みの向き（縦か横）の1列がまとめて消えます。</span></li>
    <li><span class="ri" data-t="2" data-sp="x"></span><span>L字・T字にそろえると「リボンあめ」。まわり3×3をはじけさせます。</span></li>
    <li><span class="ri" data-t="b" data-sp=""></span><span>5つ並べると「チョコ玉」。入れ替えた相手と同じ色を全部消します。</span></li>
-   <li><span class="ri" data-t="1" data-sp=""></span><span>クエストは全24ステージ。4ステージで1つのお店（エリア）で、お店をクリアするたびに3枚のカードから強化を1つもらえます（エンドレスは毎レベル）。クエストでは各ステージのクリア時に、残り手数が多いほど多くの星（★1〜3）がもらえ、星が7こたまるたびに強化をもう1つもらえます。全クリアでエンドレス解放。手数が尽きたら、はしりはおしまい。</span></li>
+   <li><span class="ri" data-t="1" data-sp=""></span><span>クエストは全24ステージ。4ステージで1つのお店（エリア）で、お店をクリアするたびに3枚のカードから強化を1つもらえます（エンドレスは毎レベル）。クエストでは各ステージのクリア時に、残り手数が多いほど多くの星（★1〜3）がもらえ、星が7こたまるたびに強化をもう1つもらえます（強化カード「星のおまけ」で6こ）。全クリアでエンドレス解放。手数が尽きたら、はしりはおしまい。</span></li>
   </ul>
  </div>
 </aside>
@@ -438,6 +438,7 @@ const CARDS=[
   {id:'bag',r:1,max:1,name:'おみやげ袋',desc:'クリア時に残った手数を次のレベルへ持ち越す（最大5）',ic:()=>badge('袋','#d98a00')},
   {id:'risky',r:1,max:2,name:'はらぺこ勝負',desc:'手数 −3 のかわりに、スコア ×1.5',ic:()=>badge('×1.5','#f0253f')},
   {id:'chocoStart',r:2,max:2,name:'チョコのおすそわけ',desc:'レベル開始時にチョコ玉が +1個',ic:()=>svgOf({t:'b'})},
+  {id:'star6',r:1,max:1,name:'星のおまけ',desc:'星のごほうびが 7こ→6こで もらえる（クエストだけ）',ic:()=>badge('★6','#e3a72f')},
   {id:'five',r:2,max:1,name:'ひと色おやすみ',desc:'ぶどうあめが出なくなり、5色で揃いやすくなる',ic:()=>badge('5色','#9b5cff')}
 ];
 let run={perks:{},colorMul:[1,1,1,1,1,1],carry:0,stars:0,sBank:0,m0:20,tot:null};
@@ -934,6 +935,7 @@ function pickCards(){
   const w=[60,30+level*2,8+level*1.5],pool=[],out=[];
   for(const cd of CARDS){
     if(cd.id==='five'&&P('five'))continue;
+    if(cd.id==='star6'&&mode!=='quest')continue; // 星はクエストだけ
     if(cd.id!=='color'&&P(cd.id)>=cd.max)continue;
     pool.push(cd);
   }
@@ -977,7 +979,8 @@ function totalLines(){const t=run.tot;return [`合計スコア <b>${t.score}</b>
 function clog(el,lines,start=.3,step=.1){const d=document.createElement('p');d.className='clog xtra';d.setAttribute('aria-label','クリアの内訳');
   d.innerHTML=lines.map((x,i)=>`<span style="animation-delay:${(start+i*step).toFixed(2)}s">${x}</span>`).join('');el.append(d);return d}
 const dlgLog=(lines,start,step)=>clog($('dlg'),lines,start,step);
-const STAR_NEED=7;
+// 星のごほうびに要る数：7こ。強化カード「星のおまけ」で6こ
+const starNeed=()=>7-P('star6');
 // 音の順番：クリア音 → (ハンコ) → 星を1つずつ → ためる枠に入る → カード（音テストで開発者が選んだ「かなり速い」間合い）
 // T_WIN：ステージクリアで星が出はじめる時刻。ハンコは T_HKGO に動き出し、当たる瞬間（動きの60%）の T_HIT に「トンッ」、その T_HK2ST 後に星
 const T_WIN=.45,T_STAR=.13,T_FILL=.12,T_HKGO=.2,T_HKDUR=.3,T_HIT=T_HKGO+T_HKDUR*.6,T_HK2ST=.2,T_DEAL_E=.7;
@@ -989,15 +992,15 @@ const fillAt=(st,base=T_WIN)=>base+st*T_STAR+.05;
 // 枠に入りおわって、カードを出す時刻（ミリ秒）
 const dealAt=(st,base=T_WIN)=>(fillAt(st,base)+st*T_FILL+.3)*1000;
 // 7つの枠に、たまった星を光らせる。add は今回増えた数（光りながら入る）、wait は最初の星が入るまでの秒数
-function gaugeHTML(bank,add=0,wait=0){const n=Math.min(bank,STAR_NEED),from=Math.min(Math.max(0,bank-add),STAR_NEED);let k=0;
-  return [...Array(STAR_NEED)].map((_,i)=>i<from?'<i class="on">★</i>':i<n?`<i class="on new" style="animation-delay:${(wait+T_FILL*k++).toFixed(2)}s${n>=STAR_NEED?','+(wait+1.2).toFixed(2)+'s':''}">★</i>`:'<i>★</i>').join('')+(bank>STAR_NEED?`<b>+${bank-STAR_NEED}</b>`:'')}
-function updStar(add=0,wait=0){const g=$('stGauge');g.innerHTML=gaugeHTML(run.sBank,add,wait);g.classList.toggle('full',run.sBank>=STAR_NEED);
-  g.setAttribute('aria-label',`ごほうびの星 ${Math.min(run.sBank,STAR_NEED)} / ${STAR_NEED}`);
+function gaugeHTML(bank,add=0,wait=0){const n=Math.min(bank,starNeed()),from=Math.min(Math.max(0,bank-add),starNeed());let k=0;
+  return [...Array(starNeed())].map((_,i)=>i<from?'<i class="on">★</i>':i<n?`<i class="on new" style="animation-delay:${(wait+T_FILL*k++).toFixed(2)}s${n>=starNeed()?','+(wait+1.2).toFixed(2)+'s':''}">★</i>`:'<i>★</i>').join('')+(bank>starNeed()?`<b>+${bank-starNeed()}</b>`:'')}
+function updStar(add=0,wait=0){const g=$('stGauge');$('stNeedL').textContent=`ごほうびの星（${starNeed()}こでカード）`;g.innerHTML=gaugeHTML(run.sBank,add,wait);g.classList.toggle('full',run.sBank>=starNeed());
+  g.setAttribute('aria-label',`ごほうびの星 ${Math.min(run.sBank,starNeed())} / ${starNeed()}`);
   $('stStar').textContent=`あつめた星 ★${run.stars}`}
-const gaugeBox=(bank,add,wait)=>`<div class="sgauge xtra${bank>=STAR_NEED?' full':''}" role="img" aria-label="ごほうびの星 ${Math.min(bank,STAR_NEED)} / ${STAR_NEED}">${gaugeHTML(bank,add,wait)}</div>`;
+const gaugeBox=(bank,add,wait)=>`<div class="sgauge xtra${bank>=starNeed()?' full':''}" role="img" aria-label="ごほうびの星 ${Math.min(bank,starNeed())} / ${starNeed()}">${gaugeHTML(bank,add,wait)}</div>`;
 // 星が7こたまっていれば、強化カードをもう1枚
 function starReward(){
-  if(run.sBank>=STAR_NEED){const pre=gaugeBox(run.sBank,0,0);run.sBank-=STAR_NEED;cardFlow(`星が${STAR_NEED}こ たまった！`,'星のごほうび！ひとつ選んでね',goNext,pre);dlgLog(stageLines(0),0,0)}
+  if(run.sBank>=starNeed()){const pre=gaugeBox(run.sBank,0,0);run.sBank-=starNeed();cardFlow(`星が${starNeed()}こ たまった！`,'星のごほうび！ひとつ選んでね',goNext,pre);dlgLog(stageLines(0),0,0)}
   else goNext()}
 let owned=new Set();
 try{owned=new Set(JSON.parse(localStorage.getItem('amedama-unlock')||'[]'))}catch(e){}
@@ -1080,9 +1083,9 @@ function updateDanger(){
   if(msg){const box=$('mvBox');box.classList.remove('warnOnce','warnLast');void box.offsetWidth;box.classList.add(cls);const d=document.createElement('div');d.className='warningText';d.textContent=msg;board.append(d);setTimeout(()=>d.remove(),1250);play('select')}
 }
 function stageClear(st){$('dC').innerHTML='';starSE(st);
-  if(run.sBank>=STAR_NEED){const pre=starsHTML(st)+gaugeBox(run.sBank,st,fillAt(st));run.sBank-=STAR_NEED;cardFlow(`ステージ${level} クリア！`,`星が${STAR_NEED}こ たまった！ごほうびをひとつ選んでね`,goNext,pre,dealAt(st));dlgLog(stageLines(st));return}
+  if(run.sBank>=starNeed()){const pre=starsHTML(st)+gaugeBox(run.sBank,st,fillAt(st));run.sBank-=starNeed();cardFlow(`ステージ${level} クリア！`,`星が${starNeed()}こ たまった！ごほうびをひとつ選んでね`,goNext,pre,dealAt(st));dlgLog(stageLines(st));return}
   dialog(`ステージ${level} クリア！`,`このお店のクリアまで あと${4-level%4}面`+(run.carry?`（手数${run.carry}を持ち越し）`:''),'つぎのステージへ',goNext);
-  $('dM').insertAdjacentHTML('beforebegin',starsHTML(st)+gaugeBox(run.sBank,st,fillAt(st))+`<p class="sbank xtra">ごほうびまで あと${STAR_NEED-run.sBank}こ</p>`);dlgLog(stageLines(st))}
+  $('dM').insertAdjacentHTML('beforebegin',starsHTML(st)+gaugeBox(run.sBank,st,fillAt(st))+`<p class="sbank xtra">ごほうびまで あと${starNeed()-run.sBank}こ</p>`);dlgLog(stageLines(st))}
 function allClear(){syncCol();dialog('クエスト全クリア！','','',()=>{});$('dB').hidden=true;$('dM').innerHTML='エンドレスモードが解放されました！<br>つぎはどうする？';$('dM').insertAdjacentHTML('beforebegin',`<p class="sbank xtra">あつめた星 ★${run.stars} / ${QUEST_MAX*3}</p>`);
       // 全クリア後は「エンドレスへ」と「トップへ」から選ぶ
       $('dC').innerHTML='<div class="askb"><button id="acE">エンドレスへ</button><button id="acT" class="ghost">トップへ</button></div>';
@@ -1130,6 +1133,7 @@ function syncPerks(){
   const pk=Object.entries(run.perks).map(([id,n])=>{const cd=CARDS.find(c=>c.id===id);return `<span style="--rc:${RAR[cd.r].c}">${cd.name}${n>1?' ×'+n:''}</span>`});
   run.colorMul.forEach((m,i)=>{if(m>1)pk.push(`<span style="--rc:${COL[i]}">${CNAME[i]}あめ好き${m>2?' ×'+(m-1):''}</span>`)});
   $('perks').innerHTML=pk.join('')||'<em>クリアするともらえます</em>';
+  if(mode==='quest')updStar(); // 「星のおまけ」で枠の数が変わる
 }
 function hud(){
   $('lv').textContent=level;$('mv').textContent=moves;$('sc').textContent=score;$('tg').textContent=target();$('best').textContent=best;
