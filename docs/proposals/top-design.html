@@ -23,6 +23,7 @@ section.dir{background:var(--card);border-radius:24px;padding:clamp(14px,2.4vw,2
 .dh{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin:0 0 14px}
 .dh h2{font:400 clamp(22px,3vw,30px)/1.2 "Mochiy Pop One",sans-serif;margin:0}
 .dh p{margin:0;color:var(--sub)}
+.dh p.keep{flex-basis:100%;color:var(--ink);font-weight:800;font-size:14px;background:#fff3c4;border:2px dashed #d9a520;border-radius:10px;padding:6px 10px}
 .tag{font:800 13px/1 "M PLUS Rounded 1c",sans-serif;color:#fff;background:var(--acc);border-radius:99px;padding:5px 11px}
 .views{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,24%);gap:16px;align-items:end}
 @media(max-width:720px){.views{grid-template-columns:minmax(0,1fr) minmax(0,46%)}}
@@ -280,7 +281,7 @@ const D=[
   aim:'太い焦げ茶の縁取りと、上下2段の影で、おもちゃのようにぷっくりさせる。日よけも同じ立体感にそろえ、ボタンは押すとへこむ作り。いまの画面からの変化がいちばん少なく、カジュアルゲームの定番に近い。',
   care:['いまのゲーム画面（盤面・カード）にも縁取りをそろえないと、トップだけ浮く','影が重なるので、ダーク配色では地の色を別に用意する'],
   m:['○','◎','◎','小','いまの延長で、すぐ入れやすい']},
- {k:'B',name:'昭和の駄菓子屋ポスター',sub:'ヴィンテージ印刷',
+ {k:'B',name:'昭和の駄菓子屋ポスター',sub:'ヴィンテージ印刷',note:'あとで使うかも：クエストクリア後などに、スキンのように切りかえる「店がまえ」の候補（未実装）',
   deco:()=>`<div class="sun"></div><div class="bar"></div>`,
   logo:()=>`<div class="logo"><span class="board">あめだま<b>横丁</b></span><span class="ho">飴</span></div>`,
   sw:[['#f5e6c8','生成りの紙'],['#4a7b7c','くすんだ青緑'],['#e8b4b8','桃'],['#c0392b','朱'],['#3a2a1e','墨']],
@@ -288,7 +289,7 @@ const D=[
   aim:'色あせた紙に網点とざらつきを重ね、後ろに放射線、上に青緑の看板帯。ボタンは切符のような点線入りの四角。駄菓子屋の空気がいちばん出て、ほかのパズルゲームと見分けやすい。',
   care:['ざらつきの重ね刷りは、古いスマホで重くならないか確認が要る','くすんだ色なので、盤面のあめ玉の鮮やかさと差が出る'],
   m:['◎','○','△','中','横丁らしさがいちばん強い']},
- {k:'C',name:'夜の横丁ネオン',sub:'レトロフューチャー（夜店版）',
+ {k:'C',name:'夜の横丁ネオン',sub:'レトロフューチャー（夜店版）',note:'あとで使うかも：クエストクリア後などに、スキンのように切りかえる「店がまえ」の候補（未実装）',
   deco:()=>`<div class="wire"></div>${[6,18,30,42,54,66,78,90].map((x,i)=>`<i class="ch" style="--x:${x}%;--dy:${[0,.9,1.4,1.6,1.6,1.4,.9,0][i]}em"></i>`).join('')}`,
   logo:()=>`<div class="logo">${[...'あめだま'].map((ch,i)=>`<span class="g" style="--c:${C[i]}">${ch}</span>`).join('')}<span class="yk">横丁</span></div>`,
   sw:[['#141228','夜空'],['#ff4fa3','ネオン桃'],['#7ee8ff','ネオン水色'],['#ff9a3d','ちょうちん'],['#ffe9f3','明かりの白']],
@@ -302,7 +303,7 @@ const BG=[
  {id:'karashi',n:'からし色',a0:'#faf1da',a1:'#efd9a7',a2:'#e0c07e',dot:'#a7823a30',t:'黄色みの強い昭和の看板色。にぎやかだが、黄金の札と色が近くなる'},
  {id:'azuki',n:'あずきミルク',a0:'#f8eeea',a1:'#e8d3cc',a2:'#d6b9ae',dot:'#8a5a4a2e',t:'茶色がかったくすみ桃。今のピンク系からの変化がいちばん小さい'}];
 const scr=(d,kind)=>`<div class="scr ${kind} d${d.k}" role="img" aria-label="案${d.k} ${d.name}の${kind==='pc'?'PC':'スマホ'}画面"><div class="in">${d.deco()}${gl(kind==='pc'?6:3,d.k.charCodeAt(0)*97+(kind==='pc'?1:5))}<div class="lay">${kind==='pc'?`<div class="left">${d.logo()}${girl}</div>${menu}`:`${d.logo()}${girl}${menu}`}</div></div></div>`;
-const secs=D.map(d=>`<section class="dir"><div class="dh"><span class="tag">案${d.k}</span><h2>${d.name}</h2><p>${d.sub}</p></div>
+const secs=D.map(d=>`<section class="dir"><div class="dh"><span class="tag">案${d.k}</span><h2>${d.name}</h2><p>${d.sub}</p>${d.note?`<p class="keep">${d.note}</p>`:''}</div>
 <div class="views"><div>${scr(d,'pc')}<p class="cap">PC（横長）</p></div><div class="sp">${scr(d,'sp')}<p class="cap">スマホ（縦長）</p></div></div>
 <div class="pts"><div><h3>ねらい</h3><p>${d.aim}</p></div><div><h3>タイトルロゴ</h3><p>${d.logoTxt}</p><div class="sw">${d.sw.map(([c,n])=>`<span><i style="background:${c}"></i>${n}</span>`).join('')}</div></div><div><h3>気になる点</h3><ul>${d.care.map(x=>`<li>${x}</li>`).join('')}</ul></div></div></section>`);
 
