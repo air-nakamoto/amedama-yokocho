@@ -2,7 +2,7 @@
 
 同じあめ玉を3つ以上そろえて消す、ブラウザで遊ぶマッチ3パズルです。レベルをクリアするたびに強化カードを選び、ラン内で強化を積み上げます。
 
-現行ゲーム版：v2_13（Ver.2.13）。文書整備のみの変更はゲーム版を上げません。
+公開版は [Ver.1.0.0](https://github.com/air-nakamoto/amedama-yokocho/releases/tag/v1.0.0) です。
 
 ## 遊び方
 
@@ -33,4 +33,8 @@
 
 ## 公開・検証状況
 
-GitHubリポジトリは公開。ゲームは GitHub Pages で公開しています：**https://air-nakamoto.github.io/amedama-yokocho/** （2026-12-05公開。mainの内容が自動で反映されます）。mainにはv2_13以降の未リリースの変更（トップ画面、エリアの区切り演出、ステージの星など）が入っています。タイトルロゴとトップ画面の見た目は2026-12-06に採用したもの（[デザイン案](docs/proposals/top-design.html)）が入っています（PR #5、2026-12-06統合）。ゲーム画面の配色（きなこ）とゲーム中の看板娘のセリフ・動き、強化カード「星のおまけ」も入っています（PR #6、2026-12-06統合。経緯は[案のページ](docs/proposals/game-look.html)）。詳細は [CHANGELOG.md](CHANGELOG.md)。v2_13の全24面通し、エンドレス切替、音と実機表示の網羅的検証は未完了です。
+- [Cloudflare Workers で遊ぶ](https://amedama-yokocho.suihei.workers.dev/)
+- [GitHub Pages で遊ぶ](https://air-nakamoto.github.io/amedama-yokocho/)
+- [Ver.1.0.0 の変更履歴](CHANGELOG.md#v100--2026-12-06)
+
+確認済みの範囲は [テスト計画](docs/test-plan.md) を参照してください。
