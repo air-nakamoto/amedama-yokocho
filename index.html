@@ -156,6 +156,11 @@ body.attop #top{display:grid}
 .areaFx{position:absolute;inset:0;z-index:12;border-radius:22px;overflow:hidden;display:grid;place-items:center;cursor:pointer;color:#fff;text-align:center}
 .areaFx[hidden]{display:none}
 .areaFx.clr{background:#2a0f1ad9;animation:fadeIn .25s both}
+.areaReward{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:8px;width:min(94%,500px)}
+.areaReward img{display:block;width:100%;height:clamp(115px,37vw,235px);object-fit:contain;image-rendering:pixelated}
+.areaReward .acT{font-size:clamp(17px,4vw,30px);margin-bottom:12px}
+.areaRewardLine{margin:10px 0 0;font-size:clamp(12px,2.8vw,15px);font-weight:800;color:#ffe8be}
+
 @keyframes fadeIn{from{opacity:0}}
 .acT{font:400 clamp(24px,5vw,40px)/1.2 "Mochiy Pop One",sans-serif;margin:0 0 18px;text-shadow:0 3px 0 #c2184d}
 .hanko.big{width:124px;height:124px;font-size:66px;border-width:6px;background:#fff6ee;opacity:0}
@@ -301,9 +306,30 @@ header p{margin:0;color:var(--sub);font-size:15px}
 .dlg h2{font:400 clamp(28px,5vw,40px)/1.1 "Mochiy Pop One",sans-serif;margin:0 0 8px}
 .dlg p{margin:0 0 14px}
 /* 全クリアの成績を、盤面の中で下から表示する。 */
+.endingConfetti{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:inherit}
+.endingConfetti i{position:absolute;left:var(--x);top:68%;width:9px;height:14px;border-radius:2px;background:var(--color);opacity:0;animation:endingConfetti 1.35s var(--delay) cubic-bezier(.15,.75,.35,1) both}
+.endingConfetti i:nth-child(3n){width:11px;height:11px;border-radius:50%}
+@keyframes endingConfetti{
+  0%{opacity:0;transform:translateY(0) rotate(0)}
+  12%{opacity:1}
+  55%{opacity:1;transform:translate(var(--dx),var(--rise)) rotate(145deg)}
+  100%{opacity:0;transform:translate(var(--dx),36px) rotate(300deg)}
+}
+.dlgin:has(.endingConfetti) #dT{color:#ffe19c;text-shadow:0 2px #7c3419;animation:endingTitle .65s cubic-bezier(.2,.85,.35,1.2) both}
+@keyframes endingTitle{from{transform:scale(.78)}to{transform:scale(1)}}
 .endingScene,.endrollSkip{grid-column:1/-1}
-.endingScene{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);align-items:center;gap:8px}
-.endingMascot{display:block;width:100%;height:clamp(98px,27vw,174px);object-fit:contain;image-rendering:pixelated;animation:endingBounce 1.6s ease-in-out 3}
+.endingScene{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:8px}
+.endingMascot{display:grid;height:clamp(134px,35vw,232px);animation:endingBounce 1.6s ease-in-out 3}
+.endingMascot img{grid-area:1/1;width:100%;height:100%;min-height:0;object-fit:contain;image-rendering:pixelated}
+.endingMascot img:not(:first-child){visibility:hidden}
+@media (prefers-reduced-motion:no-preference){
+  .endingMascot.changing img{animation:endingPose 22s step-end var(--pose-delay,0s) infinite}
+  .endingMascot.changing img[data-pose="run"]{animation:endingPose 22s step-end var(--pose-delay) infinite,endingApproach 22s ease-out var(--pose-delay) infinite}
+  .endingMascot.changing img[data-pose="jump"]{animation:endingPose 22s step-end var(--pose-delay) infinite,endingJump 22s ease-out var(--pose-delay) infinite}
+}
+@keyframes endingPose{0%{visibility:visible}9.090909%,100%{visibility:hidden}}
+@keyframes endingApproach{from{transform:translateY(-4px) scale(.80)}9.090909%,100%{transform:translateY(0) scale(1)}}
+@keyframes endingJump{0%,9%,100%{transform:translateY(0)}4%{transform:translateY(-14px)}}
 @keyframes endingBounce{25%{transform:translateY(-8px)}45%,100%{transform:translateY(0)}}
 .endroll{--roll-height:clamp(88px,24vw,152px);height:var(--roll-height);overflow:auto;background:#fff8e9;color:#3b1b22;border:2px solid #ffc45e;border-radius:12px}
 .endroll ul{margin:0;padding:8px 12px;list-style:none;font-size:13px;line-height:1.6;font-variant-numeric:tabular-nums}
@@ -570,7 +596,7 @@ TRACKS.push({id:'finale',name:'最後の一粒',bpm:148,style:'finale',bars:[{b:
 const PANIC={id:'panic',name:'あと少し！',bpm:156,style:'chip',bars:[{b:45,ch:[57,60,64],m:{0:81,2:79,4:76,6:79,8:81,10:84,12:83,14:79}},{b:40,ch:[56,59,64],m:{0:80,2:76,4:80,6:83,8:80,10:76,12:74,14:76}}]};
 // トップ画面：「あめだま横丁」の旋律をゆっくり、オルゴールふうに
 const TITLE={id:'title',name:'ようこそ横丁',bpm:84,style:'title',bars:TRACKS[0].bars};
-const ENDING={id:'ending',name:'おめでとう、あめだま横丁',bpm:116,style:'pop',bars:[
+const ENDING={id:'ending',name:'おめでとう、あめだま横丁',bpm:116,style:'ending',bars:[
   {b:36,ch:[60,64,67],m:{0:72,2:76,4:79,6:84,8:81,12:79}},
   {b:31,ch:[59,62,67],m:{0:74,4:79,6:83,8:86,12:83}},
   {b:33,ch:[57,60,64],m:{0:81,2:84,4:88,8:84,12:81}},
@@ -589,6 +615,11 @@ function sched(){if(AC.state!=='running')return;
   while(bgNext<AC.currentTime+.12){playStep(bgStep,bgNext);bgNext+=stepLen();bgStep=(bgStep+1)%(curTrack.bars.length*16)}}
 function setTrack(id){curTrack=id==='panic'?PANIC:id==='title'?TITLE:id==='ending'?ENDING:TRACKS.find(x=>x.id===id)||TRACKS[0];document.documentElement.dataset.bgm=curTrack.id;bgStep=0;if(AC)bgNext=AC.currentTime+.08}
 function playStep(s,t){
+  if(curTrack===ENDING&&s<0){
+    const notes={[-8]:[72,76,79],[-6]:[76,79,84],[-4]:[79,84,88],[-3]:[72,79,84,91]}[s];
+    if(notes)notes.forEach(n=>tone(mf(n),t,stepLen()*(s===-3?2.8:1.8),{dest:bgG,type:'triangle',vol:.14,a:.009}));
+    return;
+  }
   const tr=curTrack,ST=stepLen(),bar=tr.bars[(s>>4)%tr.bars.length],i=s%16,o={dest:bgG},m=bar.m[i];
   if(tr.style==='pop'){
     if(i===0||i===8)tone(130,t,.16,{...o,vol:.4,to:45});
@@ -615,6 +646,17 @@ function playStep(s,t){
     if(i%2===0)tone(mf(bar.b+(i%4===2?12:0)),t,ST*1.7,{...o,type:'sawtooth',lp:700,vol:.15});
     tone(mf(bar.ch[i%3]+12),t,ST*.85,{...o,type:'triangle',vol:.07});
     if(m){tone(mf(m),t,ST*2.5,{...o,type:'sawtooth',lp:1700,vol:.075});tone(mf(m+12),t,ST*1.5,{...o,type:'triangle',vol:.04})}
+  }else if(tr.style==='ending'){
+    // お祝いのベルと和音。小節の頭を明るく鳴らし、旋律を前に出す。
+    if(i===0||i===8){
+      tone(mf(bar.b+(i===8?12:0)),t,ST*6,{...o,type:'triangle',vol:.23,a:.015});
+      bar.ch.forEach((n,j)=>tone(mf(n),t+j*.025,ST*6,{...o,type:'triangle',vol:.055,a:.015}));
+    }
+    if(i===4||i===12)noise(t,.10,{...o,vol:.045,f:5200,type:'highpass'});
+    if(m){
+      tone(mf(m),t,ST*3.5,{...o,type:'triangle',vol:.20,a:.008});
+      tone(mf(m+12),t,ST*2,{...o,vol:.06,a:.004});
+    }
   }else if(tr.style==='title'){
     // オルゴール：高い旋律に鈴の倍音、分散和音、やわらかいベース。太鼓なし
     if(i===0||i===8)tone(mf(bar.b),t,ST*7,{...o,type:'triangle',vol:.2,lp:500,a:.02});
@@ -1161,18 +1203,46 @@ function stageClear(st){$('dC').innerHTML='';starSE(st);
 function allClear(){
   syncCol();
   setTrack('ending');
+  bgStep=-8; // エンディング曲に入る前のファンファーレ。
+  duck(false);
   dialog('クエスト全クリア！','やった～！ 24ステージのお店をめぐりきったよ！','',()=>{});
   $('dB').hidden=true;
   $('dC').innerHTML=`
     <div class="endingScene">
-      <img class="endingMascot" src="./assets/mascot-welcome.webp" alt="手を振ってお祝いする看板娘">
+      <div class="endingMascot" role="img" aria-label="笑顔でお祝いする看板娘">
+        <img src="./assets/mascot-welcome.webp" alt="">
+      </div>
       <div class="endroll" role="region" aria-label="クエストの成績" tabindex="0"><ul>${totalLines().map(line=>`<li>${line}</li>`).join('')}</ul></div>
     </div>
     <button id="endrollSkip" class="ghost endrollSkip" hidden>成績をすぐ見る</button>
     <div class="askb"><button id="acE">エンドレスへ</button><button id="acT" class="ghost">トップへ</button></div>`;
   const roll=$('dC').querySelector('.endroll'), skip=$('endrollSkip');
+  const party=document.createElement('div');
+  party.className='endingConfetti';
+  party.setAttribute('aria-hidden','true');
+  $('dC').prepend(party);
   function finishRoll(){roll.classList.remove('rolling');skip.hidden=true}
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const mascot=$('dC').querySelector('.endingMascot');
+    const poseNames=['relaxed','front','laugh','jump','burst','bliss','run','yummy','shy','sassy'];
+    const poses=poseNames.map((pose,index)=>{
+      const img=new Image();
+      img.alt='';
+      img.dataset.pose=pose;
+      img.style.setProperty('--pose-delay',`-${(poseNames.length-index)*2}s`);
+      img.src=`./assets/mascot-ending-${pose}.webp`;
+      return img;
+    });
+    Promise.all(poses.map(img=>img.decode())).then(()=>{
+      mascot.append(...poses);
+      mascot.classList.add('changing');
+    }).catch(()=>{}); // 画像が読み込めない場合は、手を振る絵を表示する。
+    const colors=['#ffc45e','#ff659f','#69caf2','#f6edd8','#94dfab'];
+    for(let i=0;i<36;i++){
+      const piece=document.createElement('i');
+      piece.style.cssText=`--x:${12+(i*17)%76}%;--dx:${(i*29)%133-66}px;--rise:-${70+(i*31)%240}px;--color:${colors[i%colors.length]};--delay:${(i%9)*.045}s`;
+      party.append(piece);
+    }
     roll.classList.add('rolling');
     skip.hidden=false;
     roll.querySelector('ul').addEventListener('animationend',finishRoll,{once:true});
@@ -1191,6 +1261,7 @@ const AREA_FX=[
  {stamp:'商',noren:'#4b3aa8',line:'古いものだって大事にしているよ。どんなお店かな？'},
  {stamp:'夜',noren:'#4d4752',line:'真夜中の横丁まで来たよ。でもなんでだろう、ものすごくやな予感'},
  {stamp:'工',noren:'#7a1630',line:'やっとここまできたね。おめめしばしば！　でも、かかってきなさい！'}];
+const AREA_REWARDS=['mascot-welcome','mascot-ending-laugh','mascot-ending-yummy','mascot-ending-burst','mascot-ending-bliss','mascot-ending-jump'];
 const hanko=(i,cls='')=>`<span class="hanko ${cls}">${AREA_FX[i].stamp}</span>`;
 let fxSeq=0,skipFx=null;
 // ms待つ。演出の画面を押すか、Enter・スペースで飛ばせる
@@ -1199,7 +1270,15 @@ function resetFx(){fxSeq++;busy=false;if(skipFx)skipFx();const ov=$('areaFx');ov
 async function areaClear(lv,st=0){
   // 演出のあいだは盤面・トップへ・はじめからはしる を受け付けない
   const seq=fxSeq,ai=(lv-1)>>2,ov=$('areaFx');busy=true;
-  ov.className='areaFx clr';ov.innerHTML=`<div><p class="acT">${AREAS[ai][0]}<br>クリア！</p>${hanko(ai,'big')}${st?starsHTML(st,T_HIT+T_HK2ST):''}</div>`;clog(ov,stageLines(st),.25,.08);ov.hidden=false;duck(true);
+  ov.className='areaFx clr';
+  ov.innerHTML=`<div class="areaReward">
+    <img src="./assets/${AREA_REWARDS[ai]}.webp" alt="${lv===20?'ほっとして笑う看板娘':'クリアを喜ぶ看板娘'}">
+    <div><p class="acT">${AREAS[ai][0]}<br>クリア！</p>
+      ${hanko(ai,'big')}${st?starsHTML(st,T_HIT+T_HK2ST):''}
+      ${lv===20?'<p class="areaRewardLine">はぁ〜、抜けられた！</p>':''}
+    </div>
+  </div>`;
+  clog(ov,stageLines(st),.25,.08);ov.hidden=false;duck(true);
   // ハンコは先に動き出し、当たった瞬間に「トンッ」
   await wait(T_HKGO*1000);if(seq!==fxSeq)return false;ov.querySelector('.hanko').classList.add('on');
   await wait((T_HIT-T_HKGO)*1000);if(seq!==fxSeq)return false;
