@@ -159,6 +159,7 @@ body.attop #top{display:grid}
 .areaReward{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:8px;width:min(94%,500px)}
 .areaReward img{display:block;width:100%;height:clamp(115px,37vw,235px);object-fit:contain;image-rendering:pixelated}
 .areaReward .acT{font-size:clamp(17px,4vw,30px);margin-bottom:12px}
+.areaRewardNext{display:block;margin-top:8px;font-size:12px;color:#ffe8be}
 .areaRewardLine{margin:10px 0 0;font-size:clamp(12px,2.8vw,15px);font-weight:800;color:#ffe8be}
 
 @keyframes fadeIn{from{opacity:0}}
@@ -1276,6 +1277,7 @@ async function areaClear(lv,st=0){
     <div><p class="acT">${AREAS[ai][0]}<br>クリア！</p>
       ${hanko(ai,'big')}${st?starsHTML(st,T_HIT+T_HK2ST):''}
       ${lv===20?'<p class="areaRewardLine">はぁ〜、抜けられた！</p>':''}
+      <small class="areaRewardNext">タップで すすむ</small>
     </div>
   </div>`;
   clog(ov,stageLines(st),.25,.08);ov.hidden=false;duck(true);
@@ -1283,7 +1285,7 @@ async function areaClear(lv,st=0){
   await wait(T_HKGO*1000);if(seq!==fxSeq)return false;ov.querySelector('.hanko').classList.add('on');
   await wait((T_HIT-T_HKGO)*1000);if(seq!==fxSeq)return false;
   play('stamp');if(st)starSE(st,T_HK2ST);const sd=$('stDots').children[ai];if(sd)sd.className='hanko on';
-  await hold(Math.max(1500,(T_HK2ST+st*T_STAR+.6)*1000));if(seq!==fxSeq)return false;
+  await hold(3500);if(seq!==fxSeq)return false;
   ov.hidden=true;ov.innerHTML='';busy=false;return true}
 async function noren(lv){
   const seq=fxSeq,ai=(lv-1)>>2,x=AREA_FX[ai],ov=$('areaFx');busy=true;
