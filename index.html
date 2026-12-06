@@ -314,7 +314,17 @@ header p{margin:0;color:var(--sub);font-size:15px}
 @keyframes endingTitle{from{transform:scale(.78)}to{transform:scale(1)}}
 .endingScene,.endrollSkip{grid-column:1/-1}
 .endingScene{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:8px}
-.endingMascot{display:block;width:100%;height:clamp(134px,35vw,232px);object-fit:contain;image-rendering:pixelated;animation:endingBounce 1.6s ease-in-out 3}
+.endingMascot{display:grid;height:clamp(134px,35vw,232px);animation:endingBounce 1.6s ease-in-out 3}
+.endingMascot img{grid-area:1/1;width:100%;height:100%;min-height:0;object-fit:contain;image-rendering:pixelated}
+.endingMascot img:not(:first-child){visibility:hidden}
+@media (prefers-reduced-motion:no-preference){
+  .endingMascot.changing img{animation:endingPose 8s step-end infinite}
+  .endingMascot.changing img:nth-child(2){animation-delay:-6s}
+  .endingMascot.changing img:nth-child(3){animation-delay:-4s}
+  .endingMascot.changing img:nth-child(4){animation:endingPose 8s step-end -2s infinite,endingApproach 8s ease-out -2s infinite}
+}
+@keyframes endingPose{0%{visibility:visible}25%,100%{visibility:hidden}}
+@keyframes endingApproach{from{transform:translateY(-4px) scale(.80)}25%,100%{transform:translateY(0) scale(1)}}
 @keyframes endingBounce{25%{transform:translateY(-8px)}45%,100%{transform:translateY(0)}}
 .endroll{--roll-height:clamp(88px,24vw,152px);height:var(--roll-height);overflow:auto;background:#fff8e9;color:#3b1b22;border:2px solid #ffc45e;border-radius:12px}
 .endroll ul{margin:0;padding:8px 12px;list-style:none;font-size:13px;line-height:1.6;font-variant-numeric:tabular-nums}
@@ -1194,7 +1204,9 @@ function allClear(){
   $('dB').hidden=true;
   $('dC').innerHTML=`
     <div class="endingScene">
-      <img class="endingMascot" src="./assets/mascot-welcome.webp" alt="手を振ってお祝いする看板娘">
+      <div class="endingMascot" role="img" aria-label="笑顔でお祝いする看板娘">
+        <img src="./assets/mascot-welcome.webp" alt="">
+      </div>
       <div class="endroll" role="region" aria-label="クエストの成績" tabindex="0"><ul>${totalLines().map(line=>`<li>${line}</li>`).join('')}</ul></div>
     </div>
     <button id="endrollSkip" class="ghost endrollSkip" hidden>成績をすぐ見る</button>
@@ -1206,6 +1218,17 @@ function allClear(){
   $('dC').prepend(party);
   function finishRoll(){roll.classList.remove('rolling');skip.hidden=true}
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const mascot=$('dC').querySelector('.endingMascot');
+    const poses=['front','laugh','run'].map(pose=>{
+      const img=new Image();
+      img.alt='';
+      img.src=`./assets/mascot-ending-${pose}.webp`;
+      return img;
+    });
+    Promise.all(poses.map(img=>img.decode())).then(()=>{
+      mascot.append(...poses);
+      mascot.classList.add('changing');
+    }).catch(()=>{}); // 画像が読み込めない場合は、手を振る絵を表示する。
     const colors=['#ffc45e','#ff659f','#69caf2','#f6edd8','#94dfab'];
     for(let i=0;i<36;i++){
       const piece=document.createElement('i');
