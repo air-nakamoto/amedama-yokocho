@@ -23,6 +23,7 @@
 | [CHANGELOG.md](CHANGELOG.md) | バージョン別変更履歴 |
 | [AGENTS.md](AGENTS.md) | 人間・AIの共同開発ルール |
 | [docs/proposals/logo-layout.html](docs/proposals/logo-layout.html) | タイトルロゴの版組案（提案のみ・採用検討中。ゲーム本編は未実装） |
+| [docs/proposals/top-design.html](docs/proposals/top-design.html) | トップ画面と「あめだま」の字のデザイン案（提案のみ・ゲーム本編は未実装。字は「光つや×縁丸め・ココア」が採用候補） |
 | [docs/test-plan.md](docs/test-plan.md) | 検証計画と過去の確認状況 |
 
 ## 共同開発
