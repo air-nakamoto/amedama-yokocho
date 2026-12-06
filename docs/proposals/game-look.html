@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>あめだま横丁：ゲーム画面の配色と看板娘のセリフ（提案）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#3b1b22;--sub:#7a4a3a;--bg:#f1e2c6;--card:#fffaf0;--pink:#ff3d8a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"M PLUS Rounded 1c",system-ui,sans-serif;font-weight:500;line-height:1.7}
+main{max-width:1100px;margin:0 auto;padding:28px 18px 60px}
+h1{font-family:"Mochiy Pop One",sans-serif;font-weight:400;font-size:clamp(22px,4vw,32px);margin:0 0 4px}
+h2{font-family:"Mochiy Pop One",sans-serif;font-weight:400;font-size:22px;margin:44px 0 10px;border-bottom:3px solid var(--ink);padding-bottom:4px}
+h3{font-size:17px;font-weight:800;margin:0 0 6px}
+p.lead{color:var(--sub);margin:0 0 18px}
+.note{background:var(--card);border:2px dashed #d9b98a;border-radius:12px;padding:10px 14px;margin:12px 0;font-size:14px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px}
+.tabs button{font:inherit;font-weight:800;border:3px solid var(--ink);border-radius:999px;padding:6px 16px;background:#fff;color:var(--ink);cursor:pointer;box-shadow:0 3px 0 var(--ink)}
+.tabs button[aria-pressed=true]{background:var(--pink);color:#fff}
+.view{display:grid;grid-template-columns:minmax(0,2.6fr) minmax(0,1fr);gap:14px;align-items:start}
+.view figure{margin:0;background:var(--card);border:2px solid #e2cfa9;border-radius:14px;padding:8px}
+.view img{width:100%;height:auto;display:block;border-radius:8px}
+.view figcaption{font-size:12px;color:var(--sub);text-align:center;margin-top:4px}
+.desc{background:var(--card);border:2px solid #e2cfa9;border-radius:14px;padding:14px 16px;margin-top:12px}
+.desc ul{margin:4px 0 0;padding-left:1.2em}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.grid4 .desc{margin:0}
+.tag{display:inline-block;font-size:12px;font-weight:800;border-radius:999px;padding:0 10px;margin-left:6px;border:2px solid currentColor}
+.rec{color:#d0306e}
+table{border-collapse:collapse;width:100%;background:var(--card);border-radius:12px;overflow:hidden;font-size:14px}
+th,td{border-bottom:1px solid #e8d6b4;padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#ead7b3;font-weight:800;white-space:nowrap}
+td.l{white-space:pre-line}
+td.sit{font-weight:800;white-space:nowrap}
+.try{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.mascot{display:flex;gap:10px;align-items:center;background:var(--card);border:3px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--ink);padding:10px 14px;width:300px}
+.mascot .face{width:64px;height:64px;border-radius:50%;background:#ffd3e3;display:grid;place-items:center;font-size:12px;color:var(--sub);flex:none}
+.mascot b{color:#ff3d6e;font-size:13px}
+.mascot p{margin:2px 0 0;font-size:14px;line-height:1.5;white-space:pre-line;min-height:3em}
+select{font:inherit;padding:4px 8px;border-radius:8px;border:2px solid var(--ink)}
+@media (max-width:720px){.view{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<h1>ゲーム画面の配色と看板娘のセリフ</h1>
+<p class="lead">提案のみ（2026-12-06、Claude作成）。ゲーム本編は未実装。トップ画面の案A’とロゴに合わせた、遊んでいるあいだの画面の見た目と、ゲーム中に看板娘がしゃべる案。</p>
+
+<h2>1. ゲーム画面の配色</h2>
+<p>いまのmain（地は生成り、カードは白、ボタンはピンクの丸）に、トップ画面の案A’の要素を足した3案。盤面・飴玉・看板娘の絵は変えていない。スクリーンショットは、いまのindex.htmlの複製にCSSだけを足したもの（明るい配色、1面目の開始直後、PC幅1100px・スマホ幅390px）。</p>
+<div class="tabs" role="group" aria-label="配色案">
+<button type="button" data-v="0" aria-pressed="true">いま</button>
+<button type="button" data-v="1" aria-pressed="false">案1 ぷっくり焦げ茶</button>
+<button type="button" data-v="2" aria-pressed="false">案2 ココア細縁</button>
+<button type="button" data-v="3" aria-pressed="false">案3 駄菓子ラベル</button>
+</div>
+<div class="view">
+<figure><img id="pc" src="img/game-look/v0_pc.jpg" alt="PC幅の画面" width="733" height="666"><figcaption>PC幅</figcaption></figure>
+<figure><img id="sp" src="img/game-look/v0_sp.jpg" alt="スマホ幅の画面" width="390" height="1100"><figcaption>スマホ幅（上の部分）</figcaption></figure>
+</div>
+
+<div class="grid4" style="margin-top:14px">
+<div class="desc"><h3>いま（main）</h3><ul><li>地は生成り、カードは白の角丸で縁なし</li><li>ボタンはピンクの丸、細い枠</li><li>トップ画面とくらべると、ふちがなく軽い印象</li></ul></div>
+<div class="desc"><h3>案1 ぷっくり焦げ茶<span class="tag rec">おすすめ</span></h3><ul><li>カードに3pxの焦げ茶の縁と下の影（トップのボタン・吹き出しと同じ）</li><li>ボタンも焦げ茶の縁＋内側の影でぷっくり</li><li>スコアの帯は金色→ピンク</li><li>トップ画面からの続きが一番わかりやすい。縁が太いぶん、スマホでは少し窮屈</li></ul></div>
+<div class="desc"><h3>案2 ココア細縁</h3><ul><li>縁を2pxのココア色（ロゴの外の縁の色）にして、やわらかく</li><li>文字色も焦げ茶寄りに</li><li>盤面の受け皿はココアのグラデーション</li><li>案1より控えめで、長く遊んでも目が疲れにくい見込み（未確認）</li></ul></div>
+<div class="desc"><h3>案3 駄菓子ラベル</h3><ul><li>カードの内側に点線（駄菓子の値札・ラベルふう）</li><li>ボタンは朱色、受け皿は木目ふう</li><li>スコアの帯は朱と金のしましま</li><li>レトロ感は強いが、ピンクのロゴと朱色が並ぶので色数が増える</li></ul></div>
+</div>
+
+<div class="note"><b>決めてほしいこと</b><br>
+① どの方向にするか（案1〜3、組み合わせも可。例：案1の縁＋案2の色）。<br>
+② ダーク配色の端末でもこの見た目にするか（トップ画面は配色にかかわらず生成り。ゲーム画面のダーク配色は今は焦げ茶の地のまま）。<br>
+③ エリアごとの色（「ひと休み」「さいご」のエリアは地とカードの色を変えている）とどう合わせるか。案ではエリアの色はそのままの想定。<br>
+未確認：実機での見え方、17面以降の暗い色のエリアでの見え方、ダーク配色での見え方。</div>
+
+<h2>2. ゲーム中の看板娘のセリフ</h2>
+<p>いまのゲーム画面の看板娘は「いらっしゃい！ あめ玉をそろえてね♪」の固定。これを場面ごとに入れかえる案。トップ画面と同じ口調（やさしい／ちょっと毒あり）。トップ画面のセリフとはかぶらないように作った。1こは2行・1行12字くらいまで（スマホ幅の看板娘の欄に収まる長さ。収まりは未確認）。</p>
+
+<div class="try">
+<div class="mascot"><div class="face">看板娘</div><div><b>看板娘</b><p id="tryLine">いらっしゃい！
+あめ玉をそろえてね♪</p></div></div>
+<div><label>場面 <select id="trySit"></select></label><br><small>選ぶと、その場面のセリフを順に出します（見た目は案1ふう）</small></div>
+</div>
+
+<table>
+<thead><tr><th>場面</th><th>きっかけ（案）</th><th>やさしい</th><th>ちょっと毒あり</th></tr></thead>
+<tbody id="lines"></tbody>
+</table>
+
+<div class="note"><b>出し方の案（未決定）</b><br>
+・ひとつの場面のセリフは、トップ画面と同じく全部を一回ずつ出してから次の一回り（同じものが続かない）。<br>
+・毒ありの出し方は次のどれか：(a) やさしい3回に1回くらいまぜる、(b) 失敗・手数ぎれ・放置のときだけ毒あり、(c) 毒ありはクエストクリア後に解放。<br>
+・入れかえは1文字ずつ出す（トップ画面と同じ）。大連鎖など続けて起きる場面は、前のセリフを出しきってから2.5秒は入れかえない。<br>
+・優先順：クリア・失敗 ＞ 手数のこり少し ＞ 大連鎖・特別なあめ ＞ 放置。<br>
+・エリアのはじまりの「看板娘のひとこと」（のれん）はいまのまま別にする。<br>
+<b>決めてほしいこと</b>：セリフの採用・書きかえ、場面の増減、毒ありの出し方（a〜c）。</div>
+</main>
+<script>
+const V=['いま','案1','案2','案3'];
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  const v=b.dataset.v;document.getElementById('pc').src=`img/game-look/v${v}_pc.jpg`;document.getElementById('sp').src=`img/game-look/v${v}_sp.jpg`;
+});
+const S=[
+ ['ステージのはじまり','面が始まったとき',
+  ['きょうも\nいっしょにそろえよ♪','このお店、\nあまい匂いがするね','あわてなくて\nだいじょうぶだよ'],
+  ['手数、ちゃんと\n数えてる？','ぼーっとしてると\n手数がとけるよ']],
+ ['大連鎖','3連鎖以上',
+  ['わぁ、\nつながった！','きもちいい〜！','いまの、\nきれいだったね'],
+  ['いまの、\nほんとに狙った？','ドパってる顔\nしてるよ']],
+ ['特別なあめ','包み紙・リボン・チョコ玉ができたとき',
+  ['いいの\nできたね！','それ、\n使いどころ大事だよ'],
+  ['とっておきすぎて\nかびさせないでね']],
+ ['手数のこり少し','のこり5手以下になったとき',
+  ['ここからが\n腕の見せどころ！','あと少し、\nがんばって！'],
+  ['あれ？\nこれ足りる？','一手一手、\nだいじにね？']],
+ ['クリア（★3）','星3つでクリア',
+  ['すごい！\n満点だよ♪','お見事〜！'],
+  ['やればできるじゃん']],
+ ['クリア（★1・★2）','星1〜2でクリア',
+  ['クリアおめでと！','いい調子だね♪'],
+  ['ギリギリだったね〜？']],
+ ['失敗','手数がなくなったとき',
+  ['おしい！\nもう一回いこ','つぎは\nいけるよ、きっと'],
+  ['あめ玉は\n逃げないからね','手数、どこに\n落としてきたの？']],
+ ['強化カード','カードを選んだとき',
+  ['いいの\nえらんだね','それ、\n似合ってるよ'],
+  ['それ、\n使いこなせる？']],
+ ['ヒント','ヒントを押したとき',
+  ['ここ、ここ！','ほら、\nここだよ♪'],
+  ['見えてなかった？']],
+ ['放置','30秒ほど操作がないとき',
+  ['おーい、\n手が止まってるよ','ゆっくり\n考えていいよ'],
+  ['考えてるふり、\nばれてるよ']],
+];
+const tb=document.getElementById('lines'),sel=document.getElementById('trySit');
+S.forEach(([s,k,g,d],i)=>{
+  tb.insertAdjacentHTML('beforeend',`<tr><td class="sit">${s}</td><td>${k}</td><td class="l">${g.map(x=>'・'+x.replace('\n',' ')).join('\n')}</td><td class="l">${d.map(x=>'・'+x.replace('\n',' ')).join('\n')}</td></tr>`);
+  sel.insertAdjacentHTML('beforeend',`<option value="${i}">${s}</option>`);
+});
+let ti=0,timer=null;const out=document.getElementById('tryLine');
+function say(t){clearInterval(timer);let n=0;out.textContent='';timer=setInterval(()=>{n++;out.textContent=t.slice(0,n);if(n>=t.length)clearInterval(timer)},75)}
+function nextLine(){const [, ,g,d]=S[sel.value];const all=g.concat(d);say(all[ti%all.length]);ti++}
+sel.onchange=()=>{ti=0;nextLine()};
+document.querySelector('.mascot').onclick=nextLine;
+</script>
+</body>
+</html>
