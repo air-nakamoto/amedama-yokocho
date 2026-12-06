@@ -74,6 +74,28 @@ select{font:inherit;padding:4px 8px;border-radius:8px;border:2px solid var(--ink
 ③ エリアごとの色（「ひと休み」「さいご」のエリアは地とカードの色を変えている）とどう合わせるか。案ではエリアの色はそのままの想定。<br>
 未確認：実機での見え方、17面以降の暗い色のエリアでの見え方、ダーク配色での見え方。</div>
 
+<h2>1.5 地の明るさ（2026-12-06 追加）</h2>
+<p>開発者から「地は生成りよりちょっと暗めに。長時間みることを考えて、焦げ茶かなあ」。カードとボタンは案1（ぷっくり焦げ茶）にそろえ、地だけを6段階で比べた。地にはトップ画面と同じ細かい網点をうすく入れている。地が暗い案（3〜5）は、上の説明文とエリア名の字を明るい色にし、盤面の受け皿の外側に縁を足して、地と受け皿が溶けないようにした。</p>
+<div class="tabs" role="group" aria-label="地の明るさ" id="bgTabs">
+<button type="button" data-b="0" aria-pressed="true">0 生成り（いま）</button>
+<button type="button" data-b="1" aria-pressed="false">1 きなこ</button>
+<button type="button" data-b="2" aria-pressed="false">2 ミルクティー</button>
+<button type="button" data-b="3" aria-pressed="false">3 ココア</button>
+<button type="button" data-b="4" aria-pressed="false">4 焦げ茶</button>
+<button type="button" data-b="5" aria-pressed="false">5 焦げ茶＋カード少し暗め</button>
+</div>
+<div class="view">
+<figure><img id="bpc" src="img/game-look/b0_pc.jpg" alt="PC幅の画面" width="733" height="666"><figcaption>PC幅</figcaption></figure>
+<figure><img id="bsp" src="img/game-look/b0_sp.jpg" alt="スマホ幅の画面" width="390" height="1100"><figcaption>スマホ幅（上の部分）</figcaption></figure>
+</div>
+<div class="grid4" style="margin-top:14px">
+<div class="desc"><h3>1 きなこ・2 ミルクティー</h3><ul><li>生成りを少し・だいぶ暗くしたもの。いまの字の色のままで読める</li><li>明るい画面の印象は残る</li><li>2は受け皿との差が小さくなり、盤面の輪郭が少しぼやける</li></ul></div>
+<div class="desc"><h3>3 ココア</h3><ul><li>ロゴの外の縁と同じ色。地が中くらいの暗さ</li><li>受け皿とは色が近いので、受け皿に濃い縁を足した</li></ul></div>
+<div class="desc"><h3>4 焦げ茶<span class="tag rec">長時間むけのおすすめ</span></h3><ul><li>地が暗く、画面全体のまぶしさが一番少ない</li><li>受け皿に生成りの細い縁を足して、盤面を目立たせた</li><li>ロゴは白い縁があるので暗い地でも読める</li></ul></div>
+<div class="desc"><h3>5 焦げ茶＋カード少し暗め</h3><ul><li>4のカードを、白っぽい生成りから少し暗い生成りに</li><li>暗い地と明るいカードの差が4より小さく、目に入る光がさらに減る見込み（未確認）</li></ul></div>
+</div>
+<div class="note"><b>決めてほしいこと</b>：地の暗さ（0〜5）。暗い地にした場合、ダーク配色の端末もこの焦げ茶でそろえるか（いまのダーク配色の地は赤紫がかった焦げ茶 #2a1220）。トップ画面は生成りのままにするか、ゲーム画面だけ暗くするか。<br>未確認：実機での見え方、エリアの色（「ひと休み」「さいご」）や暗い色のエリアとの組み合わせ、クリア画面などの重ね表示との見え方。</div>
+
 <h2>2. ゲーム中の看板娘のセリフ</h2>
 <p>いまのゲーム画面の看板娘は「いらっしゃい！ あめ玉をそろえてね♪」の固定。これを場面ごとに入れかえる案。トップ画面と同じ口調（やさしい／ちょっと毒あり）。トップ画面のセリフとはかぶらないように作った。1こは2行・1行12字くらいまで（スマホ幅の看板娘の欄に収まる長さ。収まりは未確認）。</p>
 
@@ -98,9 +120,13 @@ select{font:inherit;padding:4px 8px;border-radius:8px;border:2px solid var(--ink
 </main>
 <script>
 const V=['いま','案1','案2','案3'];
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+document.querySelectorAll('.tabs:not(#bgTabs) button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs:not(#bgTabs) button').forEach(x=>x.setAttribute('aria-pressed',x===b));
   const v=b.dataset.v;document.getElementById('pc').src=`img/game-look/v${v}_pc.jpg`;document.getElementById('sp').src=`img/game-look/v${v}_sp.jpg`;
+});
+document.querySelectorAll('#bgTabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#bgTabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  const v=b.dataset.b;document.getElementById('bpc').src=`img/game-look/b${v}_pc.jpg`;document.getElementById('bsp').src=`img/game-look/b${v}_sp.jpg`;
 });
 const S=[
  ['ステージのはじまり','面が始まったとき',
