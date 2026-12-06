@@ -302,8 +302,8 @@ header p{margin:0;color:var(--sub);font-size:15px}
 .dlg p{margin:0 0 14px}
 /* 全クリアの成績を、盤面の中で下から表示する。 */
 .endingScene,.endrollSkip{grid-column:1/-1}
-.endingScene{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);align-items:center;gap:8px}
-.endingMascot{display:block;width:100%;height:clamp(98px,27vw,174px);object-fit:contain;image-rendering:pixelated;animation:endingBounce 1.6s ease-in-out 3}
+.endingScene{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:8px}
+.endingMascot{display:block;width:100%;height:clamp(134px,35vw,232px);object-fit:contain;image-rendering:pixelated;animation:endingBounce 1.6s ease-in-out 3}
 @keyframes endingBounce{25%{transform:translateY(-8px)}45%,100%{transform:translateY(0)}}
 .endroll{--roll-height:clamp(88px,24vw,152px);height:var(--roll-height);overflow:auto;background:#fff8e9;color:#3b1b22;border:2px solid #ffc45e;border-radius:12px}
 .endroll ul{margin:0;padding:8px 12px;list-style:none;font-size:13px;line-height:1.6;font-variant-numeric:tabular-nums}
@@ -570,7 +570,7 @@ TRACKS.push({id:'finale',name:'最後の一粒',bpm:148,style:'finale',bars:[{b:
 const PANIC={id:'panic',name:'あと少し！',bpm:156,style:'chip',bars:[{b:45,ch:[57,60,64],m:{0:81,2:79,4:76,6:79,8:81,10:84,12:83,14:79}},{b:40,ch:[56,59,64],m:{0:80,2:76,4:80,6:83,8:80,10:76,12:74,14:76}}]};
 // トップ画面：「あめだま横丁」の旋律をゆっくり、オルゴールふうに
 const TITLE={id:'title',name:'ようこそ横丁',bpm:84,style:'title',bars:TRACKS[0].bars};
-const ENDING={id:'ending',name:'おめでとう、あめだま横丁',bpm:116,style:'pop',bars:[
+const ENDING={id:'ending',name:'おめでとう、あめだま横丁',bpm:116,style:'ending',bars:[
   {b:36,ch:[60,64,67],m:{0:72,2:76,4:79,6:84,8:81,12:79}},
   {b:31,ch:[59,62,67],m:{0:74,4:79,6:83,8:86,12:83}},
   {b:33,ch:[57,60,64],m:{0:81,2:84,4:88,8:84,12:81}},
@@ -615,6 +615,17 @@ function playStep(s,t){
     if(i%2===0)tone(mf(bar.b+(i%4===2?12:0)),t,ST*1.7,{...o,type:'sawtooth',lp:700,vol:.15});
     tone(mf(bar.ch[i%3]+12),t,ST*.85,{...o,type:'triangle',vol:.07});
     if(m){tone(mf(m),t,ST*2.5,{...o,type:'sawtooth',lp:1700,vol:.075});tone(mf(m+12),t,ST*1.5,{...o,type:'triangle',vol:.04})}
+  }else if(tr.style==='ending'){
+    // お祝いのベルと和音。小節の頭を明るく鳴らし、旋律を前に出す。
+    if(i===0||i===8){
+      tone(mf(bar.b+(i===8?12:0)),t,ST*6,{...o,type:'triangle',vol:.23,a:.015});
+      bar.ch.forEach((n,j)=>tone(mf(n),t+j*.025,ST*6,{...o,type:'triangle',vol:.055,a:.015}));
+    }
+    if(i===4||i===12)noise(t,.10,{...o,vol:.045,f:5200,type:'highpass'});
+    if(m){
+      tone(mf(m),t,ST*3.5,{...o,type:'triangle',vol:.20,a:.008});
+      tone(mf(m+12),t,ST*2,{...o,vol:.06,a:.004});
+    }
   }else if(tr.style==='title'){
     // オルゴール：高い旋律に鈴の倍音、分散和音、やわらかいベース。太鼓なし
     if(i===0||i===8)tone(mf(bar.b),t,ST*7,{...o,type:'triangle',vol:.2,lp:500,a:.02});
@@ -1161,6 +1172,7 @@ function stageClear(st){$('dC').innerHTML='';starSE(st);
 function allClear(){
   syncCol();
   setTrack('ending');
+  duck(false);
   dialog('クエスト全クリア！','やった～！ 24ステージのお店をめぐりきったよ！','',()=>{});
   $('dB').hidden=true;
   $('dC').innerHTML=`
