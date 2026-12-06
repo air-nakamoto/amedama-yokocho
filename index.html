@@ -340,6 +340,22 @@ header p{margin:0;color:var(--sub);font-size:15px}
 .endroll.rolling ul{animation:endrollRise 9s linear both}
 @keyframes endrollRise{from{transform:translateY(var(--roll-height))}to{transform:translateY(min(0px,var(--roll-height) - 100%))}}
 .endrollSkip{margin:4px auto 0;font-size:12px}
+/* 全クリア特典の看板娘紹介 */
+.endingProfile{grid-column:1/-1;justify-self:center}
+.dlg .endingProfile{color:#fff}
+.mascotProfile{box-sizing:border-box;width:min(720px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:0;border:2px solid #9c5164;border-radius:22px;background:var(--card);color:var(--ink);box-shadow:0 16px 60px #190d17aa}
+.mascotProfile::backdrop{background:#190e17be}
+.profileHeader{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 18px;background:var(--card);border-bottom:1px solid #9c516480}
+.profileHeader h2{margin:0;font-size:clamp(17px,4vw,24px)}
+.profileContent{display:grid;grid-template-columns:1fr 1.55fr;align-items:center;gap:20px;padding:20px;line-height:1.65}
+.profilePortrait{display:grid;min-width:0;padding:12px;background:light-dark(#f4dbc4,#583242);border-radius:16px}
+.profilePortrait img{display:block;grid-area:1/1;width:100%;height:290px;object-fit:contain;image-rendering:pixelated;opacity:0;transition:opacity .55s ease-in-out}
+.profilePortrait img.current{opacity:1}
+.profileCopy p{margin:0 0 12px}
+.profileCopy p:last-child{margin:0}
+.profileCopy .profileAccent{color:var(--acc)}
+@media(max-width:560px){.profileContent{grid-template-columns:1fr;gap:14px;padding:16px}.profilePortrait img{height:170px}}
+@media(prefers-reduced-motion:reduce){.profilePortrait img{transition:none}}
 .dlg{overflow:auto}.dlgin{width:100%;max-width:560px}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 4px}
 .cards:empty{display:none}
@@ -359,6 +375,21 @@ header p{margin:0;color:var(--sub);font-size:15px}
  <div class="dlg" id="dlg" role="dialog" aria-live="polite"><div class="dlgin"><h2 id="dT"></h2><p id="dM"></p><div id="dC" class="cards"></div><button id="dB"></button></div></div>
  <div class="areaFx" id="areaFx" hidden></div>
 </div>
+<dialog class="mascotProfile" id="mascotProfile" aria-labelledby="profileTitle">
+ <header class="profileHeader">
+  <h2 id="profileTitle">看板娘ちゃんの紹介</h2>
+  <form method="dialog"><button type="submit" class="ghost" autofocus>閉じる</button></form>
+ </header>
+ <div class="profileContent">
+  <div class="profilePortrait" role="img" aria-label="いろいろな表情の看板娘ちゃん"></div>
+  <div class="profileCopy">
+   <p>駄菓子屋さんの看板娘ちゃん！<br><strong>好奇心があって、とっても素直！</strong><br>あめ玉が大好き！<br>見たことのないあめ玉には目を丸くして、大連鎖が決まればもう夢中！<br><strong class="profileAccent">まごうことなき、ドパガキだよ！</strong></p>
+   <p>おしゃれよりも、わかりやすさが大事！<br>やたら視認性やUIにうるさくて、ちょっとでもテンポが悪いとイラッとしちゃうよ。</p>
+   <p>うまくいかないと、むくれて意地になっちゃうくらい負けず嫌い。</p>
+   <p>クリアしたら、誰よりもうれしそうに両手を上げて「やったー！」ってはしゃぐよ！</p>
+  </div>
+ </div>
+</dialog>
 
 <style>
 .side{display:grid;gap:14px}
@@ -1203,6 +1234,31 @@ function stageClear(st){$('dC').innerHTML='';starSE(st);
   if(run.sBank>=starNeed()){const pre=starsHTML(st)+gaugeBox(run.sBank,st,fillAt(st));run.sBank-=starNeed();cardFlow(`ステージ${level} クリア！`,`星が${starNeed()}こ たまった！ごほうびをひとつ選んでね`,goNext,pre,dealAt(st));dlgLog(stageLines(st));return}
   dialog(`ステージ${level} クリア！`,`このお店のクリアまで あと${4-level%4}面`+(run.carry?`（手数${run.carry}を持ち越し）`:''),'つぎのステージへ',goNext);
   $('dM').insertAdjacentHTML('beforebegin',starsHTML(st)+gaugeBox(run.sBank,st,fillAt(st))+`<p class="sbank xtra">ごほうびまで あと${starNeed()-run.sBank}こ</p>`);dlgLog(stageLines(st))}
+function openMascotProfile(){
+  const profile=$('mascotProfile'), portrait=profile.querySelector('.profilePortrait');
+  const motion=matchMedia('(prefers-reduced-motion: reduce)');
+  const files=['mascot-welcome','mascot-ending-front','mascot-ending-laugh','mascot-ending-yummy','mascot-ending-shy','mascot-ending-bliss','mascot-ending-jump'];
+  const poses=files.map(file=>{
+    const img=new Image();
+    img.alt='';
+    img.src=`./assets/${file}.webp`;
+    return img;
+  });
+  let current=poses[0];
+  current.classList.add('current');
+  portrait.replaceChildren(...poses);
+  profile.showModal();
+  profile.scrollTop=0;
+  const timer=setInterval(()=>{
+    if(motion.matches)return;
+    const ready=poses.filter(img=>img.complete&&img.naturalWidth>0);
+    if(!ready.length)return;
+    current.classList.remove('current');
+    current=ready[(ready.indexOf(current)+1)%ready.length];
+    current.classList.add('current');
+  },3500);
+  profile.addEventListener('close',()=>clearInterval(timer),{once:true});
+}
 function allClear(){
   syncCol();
   setTrack('ending');
@@ -1218,6 +1274,7 @@ function allClear(){
       <div class="endroll" role="region" aria-label="クエストの成績" tabindex="0"><ul>${totalLines().map(line=>`<li>${line}</li>`).join('')}</ul></div>
     </div>
     <button id="endrollSkip" class="ghost endrollSkip" hidden>成績をすぐ見る</button>
+    <button id="acProfile" class="ghost endingProfile" type="button">看板娘ちゃんの紹介</button>
     <div class="askb"><button id="acE">エンドレスへ</button><button id="acT" class="ghost">トップへ</button></div>`;
   const roll=$('dC').querySelector('.endroll'), skip=$('endrollSkip');
   const party=document.createElement('div');
@@ -1252,6 +1309,7 @@ function allClear(){
     skip.onclick=()=>{finishRoll();roll.focus()};
     roll.addEventListener('focus',finishRoll,{once:true});
   }
+  $('acProfile').onclick=openMascotProfile;
   $('acE').onclick=()=>{$('dC').innerHTML='';switchMode('endless')};
   $('acT').onclick=()=>showTop();
   $('acE').focus({preventScroll:true});
