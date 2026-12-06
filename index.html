@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -21,6 +21,7 @@
 try {
   const theme = localStorage.getItem('amedama-theme');
   if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+  else if (theme === 'system') delete document.documentElement.dataset.theme;
 } catch (e) {}
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
