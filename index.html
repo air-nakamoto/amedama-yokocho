@@ -1167,11 +1167,11 @@ function allClear(){
 // ===== エリアの区切り：おわりはスタンプカードにハンコ、はじまりはのれんをくぐる =====
 const AREA_FX=[
  {stamp:'駄',noren:'#e8445f',line:'いらっしゃい！まずはうちの店から、ゆっくりね♪'},
- {stamp:'園',noren:'#d65f96',line:'ついた！次は動物園だよ。いっしょに入ろう♪'},
- {stamp:'祭',noren:'#2d4f9e',line:'にぎやかだね！次はお祭りの夜店通りだよ'},
- {stamp:'商',noren:'#4b3aa8',line:'ここがピコピコ商店街！どんなお店があるかな？'},
- {stamp:'夜',noren:'#4d4752',line:'しーっ…真夜中の横丁まで来たよ。こっち、こっち！'},
- {stamp:'工',noren:'#7a1630',line:'ここが最後のあめ玉工房。いっしょに最後まではしろう！'}];
+ {stamp:'園',noren:'#d65f96',line:'ぷにぷに動物園？商店街なのになんでだろう？'},
+ {stamp:'祭',noren:'#2d4f9e',line:'商店街はいつだって、新しい風をもとめているの'},
+ {stamp:'商',noren:'#4b3aa8',line:'古いものだって大事にしているよ。どんなお店かな？'},
+ {stamp:'夜',noren:'#4d4752',line:'真夜中の横丁まで来たよ。でもなんでだろう、ものすごくやな予感'},
+ {stamp:'工',noren:'#7a1630',line:'やっとここまできたね。おめめしばしば！　でも、かかってきなさい！'}];
 const hanko=(i,cls='')=>`<span class="hanko ${cls}">${AREA_FX[i].stamp}</span>`;
 let fxSeq=0,skipFx=null;
 // ms待つ。演出の画面を押すか、Enter・スペースで飛ばせる
