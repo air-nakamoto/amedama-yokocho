@@ -23,7 +23,7 @@
 | [CHANGELOG.md](CHANGELOG.md) | バージョン別変更履歴 |
 | [AGENTS.md](AGENTS.md) | 人間・AIの共同開発ルール |
 | [docs/proposals/logo-layout.html](docs/proposals/logo-layout.html) | タイトルロゴの版組案（提案のみ・採用検討中。ゲーム本編は未実装） |
-| [docs/proposals/top-design.html](docs/proposals/top-design.html) | トップ画面と「あめだま」の字のデザイン案。案A’と「光つや×縁丸め・ココア」は本編に採用（2026-12-06）、案B・Cはクリア後の切りかえ候補として保留 |
+| [docs/proposals/top-design.html](docs/proposals/top-design.html) | トップ画面と「あめだま」の字のデザイン案。案A’と「光つや×縁丸め・ココア」は本編に採用（2026-12-06）、案B・Cはクリア後に選べる店がまえとして採用 |
 | [docs/proposals/game-look.html](docs/proposals/game-look.html) | ゲーム画面の配色案と、ゲーム中の看板娘のセリフ案（2026-12-06。きなこの地とセリフ・動きは本編に採用） |
 | [docs/test-plan.md](docs/test-plan.md) | 検証計画と過去の確認状況 |
 
