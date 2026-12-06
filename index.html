@@ -1015,7 +1015,7 @@ $('tImg').src=document.querySelector('.mascot img').src;
 // やさしいセリフはランダムに。しばらく操作がないと、ちょっと毒ありのセリフが出る
 const TOP_LINES=['いらっしゃい！\nあめ玉をそろえてね♪','いちごあめは\nいちばん人気なんだ♪','レモンあめは\nすっぱさがクセになる','ももあめは\nほっぺみたいでしょ','ソーダあめは\nしゅわっと消えるよ','メロンあめは\nちょっとおとなの味','ぶどうあめは\n夜店の人気者！',
  '4つそろえると\n包み紙あめになるよ','L字にそろえたら\nリボンあめになるよ','5つそろえると\nチョコ玉ができるよ','お店をめぐって\nハンコを集めよう！','星を7こためると\nごほうびがあるよ'];
-const TOP_IDLE=['チョコ玉は\nあまえだよ？','だいぶ、ぼーっと\nどうしたの？','手数はタダじゃ\nないんだからね','とっとと\nはしろう！'];
+const TOP_IDLE=['チョコ玉は\nあまえだよ？','だいぶ、ぼーっと\nしてどうしたの？','手数はタダじゃ\nないんだからね','とっとと\nはしろう！','視認性のわるさは、\nよもや悪だよ','手を変え品を変え、\n泥臭くやってるよ'];
 const TALK={idle:30000,char:75,hold:3200};
 let talkSeq=0,talkLast=-1,talkIdleI=0,lastAct=Date.now();
 ['pointerdown','keydown','wheel'].forEach(ev=>addEventListener(ev,()=>{lastAct=Date.now()},{passive:true,capture:true}));
