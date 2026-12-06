@@ -1333,7 +1333,7 @@ function girlFire(type,options){return girlSay('fire',{prio:1,text:gDraw('fire'+
 // 強化カード：共通のセリフと、選んだカードの補足をまぜる
 function girlCard(cd,c){const tip=(GL.cardTip[cd.id]||'').replace('{c}',typeof c==='number'?CNAME[c]:'');
   girlSay('card',{prio:4,text:gDraw('card'+cd.id+(c??''),GL.act.card.lines.concat(tip?[tip]:[]))})}
-// 新しい盤面の描画と同時に、直前のセリフを切り替える。
+// 新しい盤面の開始セリフに切り替える。
 function girlStage(){
   gBusyTill=0;
   $('gEmo').classList.remove('on');
@@ -1373,7 +1373,13 @@ function start(){
   for(let i=0;i<2*P('wrapStart');i++){const p=free();if(p)p.sp=Math.random()<.5?'h':'v'}
   for(let i=0;i<P('chocoStart');i++){const p=free();if(p){p.t='b';p.sp=null}}
   run.carry=0;stat={chain:1,made:0,fired:0,clr:0};draw();hud();syncPerks();armHint();gIdle();
-  girlStage();
+  if(mode==='quest'&&level>1&&level%4===1){
+    // のれんが開き、新しい駒を見てから驚く。
+    const stageLevel=level,seq=fxSeq;
+    setTimeout(()=>{
+      if(seq===fxSeq&&level===stageLevel&&!finished)girlStage();
+    },750);
+  }else girlStage();
 }
 // 入力：スワイプまたはタップ2回
 let down=null;
