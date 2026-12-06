@@ -318,14 +318,13 @@ header p{margin:0;color:var(--sub);font-size:15px}
 .endingMascot img{grid-area:1/1;width:100%;height:100%;min-height:0;object-fit:contain;image-rendering:pixelated}
 .endingMascot img:not(:first-child){visibility:hidden}
 @media (prefers-reduced-motion:no-preference){
-  .endingMascot.changing img{animation:endingPose 10s step-end infinite}
-  .endingMascot.changing img:nth-child(2){animation-delay:-8s}
-  .endingMascot.changing img:nth-child(3){animation-delay:-6s}
-  .endingMascot.changing img:nth-child(4){animation:endingPose 10s step-end -4s infinite,endingApproach 10s ease-out -4s infinite}
-  .endingMascot.changing img:nth-child(5){animation-delay:-2s}
+  .endingMascot.changing img{animation:endingPose 20s step-end var(--pose-delay,0s) infinite}
+  .endingMascot.changing img[data-pose="run"]{animation:endingPose 20s step-end var(--pose-delay) infinite,endingApproach 20s ease-out var(--pose-delay) infinite}
+  .endingMascot.changing img[data-pose="jump"]{animation:endingPose 20s step-end var(--pose-delay) infinite,endingJump 20s ease-out var(--pose-delay) infinite}
 }
-@keyframes endingPose{0%{visibility:visible}20%,100%{visibility:hidden}}
-@keyframes endingApproach{from{transform:translateY(-4px) scale(.80)}20%,100%{transform:translateY(0) scale(1)}}
+@keyframes endingPose{0%{visibility:visible}10%,100%{visibility:hidden}}
+@keyframes endingApproach{from{transform:translateY(-4px) scale(.80)}10%,100%{transform:translateY(0) scale(1)}}
+@keyframes endingJump{0%,9%,100%{transform:translateY(0)}4%{transform:translateY(-14px)}}
 @keyframes endingBounce{25%{transform:translateY(-8px)}45%,100%{transform:translateY(0)}}
 .endroll{--roll-height:clamp(88px,24vw,152px);height:var(--roll-height);overflow:auto;background:#fff8e9;color:#3b1b22;border:2px solid #ffc45e;border-radius:12px}
 .endroll ul{margin:0;padding:8px 12px;list-style:none;font-size:13px;line-height:1.6;font-variant-numeric:tabular-nums}
@@ -1220,9 +1219,12 @@ function allClear(){
   function finishRoll(){roll.classList.remove('rolling');skip.hidden=true}
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
     const mascot=$('dC').querySelector('.endingMascot');
-    const poses=['front','laugh','run','yummy'].map(pose=>{
+    const poseNames=['relaxed','front','laugh','jump','burst','run','yummy','shy','sassy'];
+    const poses=poseNames.map((pose,index)=>{
       const img=new Image();
       img.alt='';
+      img.dataset.pose=pose;
+      img.style.setProperty('--pose-delay',`-${(poseNames.length-index)*2}s`);
       img.src=`./assets/mascot-ending-${pose}.webp`;
       return img;
     });
