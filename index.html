@@ -300,6 +300,17 @@ header p{margin:0;color:var(--sub);font-size:15px}
 .dlg.on{display:grid}
 .dlg h2{font:400 clamp(28px,5vw,40px)/1.1 "Mochiy Pop One",sans-serif;margin:0 0 8px}
 .dlg p{margin:0 0 14px}
+/* 全クリアの成績を、盤面の中で下から表示する。 */
+.endingScene,.endrollSkip{grid-column:1/-1}
+.endingScene{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);align-items:center;gap:8px}
+.endingMascot{display:block;width:100%;height:clamp(98px,27vw,174px);object-fit:contain;image-rendering:pixelated;animation:endingBounce 1.6s ease-in-out 3}
+@keyframes endingBounce{25%{transform:translateY(-8px)}45%,100%{transform:translateY(0)}}
+.endroll{--roll-height:clamp(88px,24vw,152px);height:var(--roll-height);overflow:auto;background:#fff8e9;color:#3b1b22;border:2px solid #ffc45e;border-radius:12px}
+.endroll ul{margin:0;padding:8px 12px;list-style:none;font-size:13px;line-height:1.6;font-variant-numeric:tabular-nums}
+.endroll.rolling{overflow:hidden}
+.endroll.rolling ul{animation:endrollRise 9s linear both}
+@keyframes endrollRise{from{transform:translateY(var(--roll-height))}to{transform:translateY(min(0px,var(--roll-height) - 100%))}}
+.endrollSkip{margin:4px auto 0;font-size:12px}
 .dlg{overflow:auto}.dlgin{width:100%;max-width:560px}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 4px}
 .cards:empty{display:none}
@@ -559,6 +570,16 @@ TRACKS.push({id:'finale',name:'最後の一粒',bpm:148,style:'finale',bars:[{b:
 const PANIC={id:'panic',name:'あと少し！',bpm:156,style:'chip',bars:[{b:45,ch:[57,60,64],m:{0:81,2:79,4:76,6:79,8:81,10:84,12:83,14:79}},{b:40,ch:[56,59,64],m:{0:80,2:76,4:80,6:83,8:80,10:76,12:74,14:76}}]};
 // トップ画面：「あめだま横丁」の旋律をゆっくり、オルゴールふうに
 const TITLE={id:'title',name:'ようこそ横丁',bpm:84,style:'title',bars:TRACKS[0].bars};
+const ENDING={id:'ending',name:'おめでとう、あめだま横丁',bpm:116,style:'pop',bars:[
+  {b:36,ch:[60,64,67],m:{0:72,2:76,4:79,6:84,8:81,12:79}},
+  {b:31,ch:[59,62,67],m:{0:74,4:79,6:83,8:86,12:83}},
+  {b:33,ch:[57,60,64],m:{0:81,2:84,4:88,8:84,12:81}},
+  {b:29,ch:[57,60,65],m:{0:77,4:81,8:84,12:81}},
+  {b:38,ch:[57,62,65],m:{0:81,2:77,4:74,8:77,12:81}},
+  {b:31,ch:[59,62,67],m:{0:79,4:83,8:86,12:83}},
+  {b:29,ch:[57,60,65],m:{0:84,4:81,8:77,12:79}},
+  {b:36,ch:[60,64,67],m:{0:84,4:88,8:91,12:84}}
+]};
 let curTrack=TRACKS[0];
 let bgStep=0,bgNext=0,bgTimer=0;
 const stepLen=()=>60/curTrack.bpm/4;
@@ -566,7 +587,7 @@ function startBGM(){bgNext=AC.currentTime+.1;bgTimer=setInterval(sched,25)}
 function sched(){if(AC.state!=='running')return;
   if(bgNext<AC.currentTime)bgNext=AC.currentTime+.05;
   while(bgNext<AC.currentTime+.12){playStep(bgStep,bgNext);bgNext+=stepLen();bgStep=(bgStep+1)%(curTrack.bars.length*16)}}
-function setTrack(id){curTrack=id==='panic'?PANIC:id==='title'?TITLE:TRACKS.find(x=>x.id===id)||TRACKS[0];document.documentElement.dataset.bgm=curTrack.id;bgStep=0;if(AC)bgNext=AC.currentTime+.08}
+function setTrack(id){curTrack=id==='panic'?PANIC:id==='title'?TITLE:id==='ending'?ENDING:TRACKS.find(x=>x.id===id)||TRACKS[0];document.documentElement.dataset.bgm=curTrack.id;bgStep=0;if(AC)bgNext=AC.currentTime+.08}
 function playStep(s,t){
   const tr=curTrack,ST=stepLen(),bar=tr.bars[(s>>4)%tr.bars.length],i=s%16,o={dest:bgG},m=bar.m[i];
   if(tr.style==='pop'){
@@ -1118,10 +1139,31 @@ function stageClear(st){$('dC').innerHTML='';starSE(st);
   if(run.sBank>=starNeed()){const pre=starsHTML(st)+gaugeBox(run.sBank,st,fillAt(st));run.sBank-=starNeed();cardFlow(`ステージ${level} クリア！`,`星が${starNeed()}こ たまった！ごほうびをひとつ選んでね`,goNext,pre,dealAt(st));dlgLog(stageLines(st));return}
   dialog(`ステージ${level} クリア！`,`このお店のクリアまで あと${4-level%4}面`+(run.carry?`（手数${run.carry}を持ち越し）`:''),'つぎのステージへ',goNext);
   $('dM').insertAdjacentHTML('beforebegin',starsHTML(st)+gaugeBox(run.sBank,st,fillAt(st))+`<p class="sbank xtra">ごほうびまで あと${starNeed()-run.sBank}こ</p>`);dlgLog(stageLines(st))}
-function allClear(){syncCol();dialog('クエスト全クリア！','','',()=>{});$('dB').hidden=true;$('dM').innerHTML='エンドレスモードが解放されました！<br>つぎはどうする？';$('dM').insertAdjacentHTML('beforebegin',`<p class="sbank xtra">あつめた星 ★${run.stars} / ${QUEST_MAX*3}</p>`);
-      // 全クリア後は「エンドレスへ」と「トップへ」から選ぶ
-      $('dC').innerHTML='<div class="askb"><button id="acE">エンドレスへ</button><button id="acT" class="ghost">トップへ</button></div>';
-      dlgLog(totalLines(),.3,.12);$('acE').onclick=()=>{$('dC').innerHTML='';switchMode('endless')};$('acT').onclick=()=>{$('dC').innerHTML='';showTop()};$('acE').focus();}
+function allClear(){
+  syncCol();
+  setTrack('ending');
+  dialog('クエスト全クリア！','やった～！ 24ステージのお店をめぐりきったよ！','',()=>{});
+  $('dB').hidden=true;
+  $('dC').innerHTML=`
+    <div class="endingScene">
+      <img class="endingMascot" src="./assets/mascot-welcome.webp" alt="手を振ってお祝いする看板娘">
+      <div class="endroll" role="region" aria-label="クエストの成績" tabindex="0"><ul>${totalLines().map(line=>`<li>${line}</li>`).join('')}</ul></div>
+    </div>
+    <button id="endrollSkip" class="ghost endrollSkip" hidden>成績をすぐ見る</button>
+    <div class="askb"><button id="acE">エンドレスへ</button><button id="acT" class="ghost">トップへ</button></div>`;
+  const roll=$('dC').querySelector('.endroll'), skip=$('endrollSkip');
+  function finishRoll(){roll.classList.remove('rolling');skip.hidden=true}
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    roll.classList.add('rolling');
+    skip.hidden=false;
+    roll.querySelector('ul').addEventListener('animationend',finishRoll,{once:true});
+    skip.onclick=()=>{finishRoll();roll.focus()};
+    roll.addEventListener('focus',finishRoll,{once:true});
+  }
+  $('acE').onclick=()=>{$('dC').innerHTML='';switchMode('endless')};
+  $('acT').onclick=()=>showTop();
+  $('acE').focus({preventScroll:true});
+}
 // ===== エリアの区切り：おわりはスタンプカードにハンコ、はじまりはのれんをくぐる =====
 const AREA_FX=[
  {stamp:'駄',noren:'#e8445f',line:'いらっしゃい！まずはうちの店から、ゆっくりね♪'},
