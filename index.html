@@ -301,6 +301,17 @@ header p{margin:0;color:var(--sub);font-size:15px}
 .dlg h2{font:400 clamp(28px,5vw,40px)/1.1 "Mochiy Pop One",sans-serif;margin:0 0 8px}
 .dlg p{margin:0 0 14px}
 /* 全クリアの成績を、盤面の中で下から表示する。 */
+.endingConfetti{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:inherit}
+.endingConfetti i{position:absolute;left:var(--x);top:68%;width:9px;height:14px;border-radius:2px;background:var(--color);opacity:0;animation:endingConfetti 1.35s var(--delay) cubic-bezier(.15,.75,.35,1) both}
+.endingConfetti i:nth-child(3n){width:11px;height:11px;border-radius:50%}
+@keyframes endingConfetti{
+  0%{opacity:0;transform:translateY(0) rotate(0)}
+  12%{opacity:1}
+  55%{opacity:1;transform:translate(var(--dx),var(--rise)) rotate(145deg)}
+  100%{opacity:0;transform:translate(var(--dx),36px) rotate(300deg)}
+}
+.dlgin:has(.endingConfetti) #dT{color:#ffe19c;text-shadow:0 2px #7c3419;animation:endingTitle .65s cubic-bezier(.2,.85,.35,1.2) both}
+@keyframes endingTitle{from{transform:scale(.78)}to{transform:scale(1)}}
 .endingScene,.endrollSkip{grid-column:1/-1}
 .endingScene{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:8px}
 .endingMascot{display:block;width:100%;height:clamp(134px,35vw,232px);object-fit:contain;image-rendering:pixelated;animation:endingBounce 1.6s ease-in-out 3}
@@ -589,6 +600,11 @@ function sched(){if(AC.state!=='running')return;
   while(bgNext<AC.currentTime+.12){playStep(bgStep,bgNext);bgNext+=stepLen();bgStep=(bgStep+1)%(curTrack.bars.length*16)}}
 function setTrack(id){curTrack=id==='panic'?PANIC:id==='title'?TITLE:id==='ending'?ENDING:TRACKS.find(x=>x.id===id)||TRACKS[0];document.documentElement.dataset.bgm=curTrack.id;bgStep=0;if(AC)bgNext=AC.currentTime+.08}
 function playStep(s,t){
+  if(curTrack===ENDING&&s<0){
+    const notes={[-8]:[72,76,79],[-6]:[76,79,84],[-4]:[79,84,88],[-3]:[72,79,84,91]}[s];
+    if(notes)notes.forEach(n=>tone(mf(n),t,stepLen()*(s===-3?2.8:1.8),{dest:bgG,type:'triangle',vol:.14,a:.009}));
+    return;
+  }
   const tr=curTrack,ST=stepLen(),bar=tr.bars[(s>>4)%tr.bars.length],i=s%16,o={dest:bgG},m=bar.m[i];
   if(tr.style==='pop'){
     if(i===0||i===8)tone(130,t,.16,{...o,vol:.4,to:45});
@@ -1172,6 +1188,7 @@ function stageClear(st){$('dC').innerHTML='';starSE(st);
 function allClear(){
   syncCol();
   setTrack('ending');
+  bgStep=-8; // エンディング曲に入る前のファンファーレ。
   duck(false);
   dialog('クエスト全クリア！','やった～！ 24ステージのお店をめぐりきったよ！','',()=>{});
   $('dB').hidden=true;
@@ -1183,8 +1200,18 @@ function allClear(){
     <button id="endrollSkip" class="ghost endrollSkip" hidden>成績をすぐ見る</button>
     <div class="askb"><button id="acE">エンドレスへ</button><button id="acT" class="ghost">トップへ</button></div>`;
   const roll=$('dC').querySelector('.endroll'), skip=$('endrollSkip');
+  const party=document.createElement('div');
+  party.className='endingConfetti';
+  party.setAttribute('aria-hidden','true');
+  $('dC').prepend(party);
   function finishRoll(){roll.classList.remove('rolling');skip.hidden=true}
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const colors=['#ffc45e','#ff659f','#69caf2','#f6edd8','#94dfab'];
+    for(let i=0;i<36;i++){
+      const piece=document.createElement('i');
+      piece.style.cssText=`--x:${12+(i*17)%76}%;--dx:${(i*29)%133-66}px;--rise:-${70+(i*31)%240}px;--color:${colors[i%colors.length]};--delay:${(i%9)*.045}s`;
+      party.append(piece);
+    }
     roll.classList.add('rolling');
     skip.hidden=false;
     roll.querySelector('ul').addEventListener('animationend',finishRoll,{once:true});
