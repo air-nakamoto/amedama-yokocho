@@ -446,9 +446,10 @@ const SE={
   bad(t){tone(330,t,.12,{type:'square',vol:.06,to:220});tone(260,t+.11,.16,{type:'square',vol:.06,to:170})},
   // 消えた駒ごとに「ぽこっ」と鳴らし、音程を1つずつ上げてから最後に「キラン」
   clear(t,n,ds){
-    if(!ds){ // 連鎖なし：ガラスのあめがふれ合うような高い3音「しゃらん」（2026-12-06、試聴で開発者が選んだ案D）
-      [88,91,96].forEach((m,i)=>tone(mf(m),t+i*.035,.2,{type:'triangle',vol:.08-i*.012}));
-      noise(t,.12,{vol:.04,f:7000,type:'highpass'});return}
+    if(!ds){ // 連鎖なし：ガラスのあめがふれ合うような3音「しゃらん」（2026-12-06、試聴で開発者が選んだ案D）。
+      // 連鎖の音の始まりと同じ高さにして、連鎖したらそのまま音が上がっていくようにした（つなぎ比べの案2）
+      [76,79,84].forEach((m,i)=>tone(mf(m),t+i*.035,.2,{type:'triangle',vol:.08-i*.012}));
+      noise(t,.12,{vol:.04,f:4500,type:'highpass'});return}
     const base=n*2;let last=0;
     ds.slice(0,7).forEach((d,i)=>{const st=PENTA[Math.min(base+i,PENTA.length-1)],f=523.25*2**(st/12),tt=t+d/1000;last=tt;
       tone(f*1.9,tt,.07,{vol:.16,to:f*.8});tone(f,tt,.2,{type:'triangle',vol:.11})});
