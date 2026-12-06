@@ -1016,16 +1016,17 @@ $('tImg').src=document.querySelector('.mascot img').src;
 const TOP_LINES=['いらっしゃい！\nあめ玉をそろえてね♪','いちごあめは\nいちばん人気なんだ♪','レモンあめは\nすっぱさがクセになる','ももあめは\nほっぺみたいでしょ','ソーダあめは\nしゅわっと消えるよ','メロンあめは\nちょっとおとなの味','ぶどうあめは\n夜店の人気者！',
  '4つそろえると\n包み紙あめになるよ','L字にそろえたら\nリボンあめになるよ','5つそろえると\nチョコ玉ができるよ','お店をめぐって\nハンコを集めよう！','星を7こためると\nごほうびがあるよ'];
 const TOP_IDLE=['チョコ玉は\nあまえだよ？','だいぶ、ぼーっと\nしてどうしたの？','手数はタダじゃ\nないんだからね','とっとと\nはしろう！','視認性のわるさは、\nよもや悪だよ','手を変え品を変え、\n泥臭くやってるよ'];
-const TALK={idle:30000,char:75,hold:3200};
-let talkSeq=0,talkLast=-1,talkIdleI=0,lastAct=Date.now();
+const TALK={idle:50000,char:75,hold:2500};
+// やさしいセリフは袋から1枚ずつ引くように、全部を1回ずつ出してから次の一回りへ（約47秒で一回り）
+let talkSeq=0,talkLast=-1,talkIdleI=0,talkBag=[],talkRound=0,lastAct=Date.now();
 ['pointerdown','keydown','wheel'].forEach(ev=>addEventListener(ev,()=>{lastAct=Date.now()},{passive:true,capture:true}));
 function topTalk(on){const seq=++talkSeq;if(!on)return;lastAct=Date.now();
   const el=$('tBub'),rm=matchMedia('(prefers-reduced-motion: reduce)').matches;let first=true;
   const say=t=>{el.innerHTML=t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]).replace(/\n/g,'<br>')+'<span class="cur"></span>'};
   const next=()=>{if(seq!==talkSeq)return;let t;
-    if(first){t=TOP_LINES[0];talkLast=0;first=false}
+    if(first){t=TOP_LINES[0];talkLast=0;talkBag=[];talkRound=0;first=false}
     else if(Date.now()-lastAct>=TALK.idle){t=TOP_IDLE[talkIdleI++%TOP_IDLE.length]}
-    else{let i;do{i=Math.random()*TOP_LINES.length|0}while(i===talkLast&&TOP_LINES.length>1);talkLast=i;t=TOP_LINES[i]}
+    else{if(!talkBag.length){talkBag=TOP_LINES.map((_,i)=>i).filter(i=>i!==talkLast||talkRound>0);for(let k=talkBag.length-1;k>0;k--){const j=Math.random()*(k+1)|0;[talkBag[k],talkBag[j]]=[talkBag[j],talkBag[k]]}if(talkBag[0]===talkLast)talkBag.push(talkBag.shift());talkRound++}const i=talkBag.shift();talkLast=i;t=TOP_LINES[i]}
     const L=[...t];let n=rm?L.length:0;
     const step=()=>{if(seq!==talkSeq)return;say(L.slice(0,n).join(''));if(n<L.length){n++;setTimeout(step,L[n-1]==='\n'?220:TALK.char)}else setTimeout(next,rm?TALK.hold+1500:TALK.hold)};step()};
   next()}
