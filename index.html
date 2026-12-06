@@ -1013,20 +1013,24 @@ $('tSet').onclick=()=>{const d=document.createElement('div');
 $('tImg').src=document.querySelector('.mascot img').src;
 // ===== トップ画面の看板娘のセリフ（トップ画面だけ。ゲーム中のセリフは別に作る予定） =====
 // やさしいセリフはランダムに。しばらく操作がないと、ちょっと毒ありのセリフが出る
-const TOP_LINES=['いらっしゃい！\nあめ玉をそろえてね♪','いちごあめは\nいちばん人気なんだ♪','レモンあめは\nすっぱさがクセになる','ももあめは\nほっぺみたいでしょ','ソーダあめは\nしゅわっと消えるよ','メロンあめは\nちょっとおとなの味','ぶどうあめは\n夜店の人気者！',
+const TOP_LINES=['いらっしゃい！\nあめ玉をそろえてね♪','いちごあめは\nいちばん人気なんだ♪','レモンあめは\nすっぱさがクセになる','ももあめは\nほっぺみたいでしょ','ソーダあめは\nすーっと涼しい味','メロンあめは\nちょっとおとなの味','ぶどうあめは\n夜店の人気者！',
  '4つそろえると\n包み紙あめになるよ','L字にそろえたら\nリボンあめになるよ','5つそろえると\nチョコ玉ができるよ','お店をめぐって\nハンコを集めよう！','星を7こためると\nごほうびがあるよ'];
 const TOP_IDLE=['チョコ玉は\nあまえだよ？','だいぶ、ぼーっと\nしてどうしたの？','手数はタダじゃ\nないんだからね','とっとと\nはしろう！','視認性のわるさは、\nよもや悪だよ','手を変え品を変え、\n泥臭くやってるよ'];
 const TALK={idle:50000,char:75,hold:2500};
-// やさしいセリフは袋から1枚ずつ引くように、全部を1回ずつ出してから次の一回りへ（約47秒で一回り）
-let talkSeq=0,talkLast=-1,talkIdleI=0,talkBag=[],talkRound=0,lastAct=Date.now();
+// どのセリフも袋から1枚ずつ引くように、ひと通り出してから次の一回りへ（同じものは続かない）
+// 操作があるあいだ：やさしいセリフ。50秒操作がないと毒ありのセリフ、毒ありを一回り出したら全部のセリフ。操作するとやさしいセリフにもどる
+let talkSeq=0,talkLast='',talkBags={},talkIdleAt=0,talkIdleN=0,lastAct=Date.now();
+function talkShuffle(a){for(let k=a.length-1;k>0;k--){const j=Math.random()*(k+1)|0;[a[k],a[j]]=[a[j],a[k]]}return a}
+function talkDraw(key,list){let bag=talkBags[key];if(!bag||!bag.length){bag=talkShuffle(list.slice());if(bag[0]===talkLast&&bag.length>1)bag.push(bag.shift());talkBags[key]=bag}const t=bag.shift();talkLast=t;return t}
 ['pointerdown','keydown','wheel'].forEach(ev=>addEventListener(ev,()=>{lastAct=Date.now()},{passive:true,capture:true}));
 function topTalk(on){const seq=++talkSeq;if(!on)return;lastAct=Date.now();
   const el=$('tBub'),rm=matchMedia('(prefers-reduced-motion: reduce)').matches;let first=true;
   const say=t=>{el.innerHTML=t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]).replace(/\n/g,'<br>')+'<span class="cur"></span>'};
   const next=()=>{if(seq!==talkSeq)return;let t;
-    if(first){t=TOP_LINES[0];talkLast=0;talkBag=[];talkRound=0;first=false}
-    else if(Date.now()-lastAct>=TALK.idle){t=TOP_IDLE[talkIdleI++%TOP_IDLE.length]}
-    else{if(!talkBag.length){talkBag=TOP_LINES.map((_,i)=>i).filter(i=>i!==talkLast||talkRound>0);for(let k=talkBag.length-1;k>0;k--){const j=Math.random()*(k+1)|0;[talkBag[k],talkBag[j]]=[talkBag[j],talkBag[k]]}if(talkBag[0]===talkLast)talkBag.push(talkBag.shift());talkRound++}const i=talkBag.shift();talkLast=i;t=TOP_LINES[i]}
+    if(first){t=TOP_LINES[0];talkLast=t;talkBags={gentle:talkShuffle(TOP_LINES.slice(1))};first=false}
+    else if(Date.now()-lastAct>=TALK.idle){if(talkIdleAt!==lastAct){talkIdleAt=lastAct;talkIdleN=0;talkBags.idle=null;talkBags.all=null}
+      t=talkIdleN<TOP_IDLE.length?talkDraw('idle',TOP_IDLE):talkDraw('all',TOP_LINES.concat(TOP_IDLE));talkIdleN++}
+    else t=talkDraw('gentle',TOP_LINES);
     const L=[...t];let n=rm?L.length:0;
     const step=()=>{if(seq!==talkSeq)return;say(L.slice(0,n).join(''));if(n<L.length){n++;setTimeout(step,L[n-1]==='\n'?220:TALK.char)}else setTimeout(next,rm?TALK.hold+1500:TALK.hold)};step()};
   next()}
