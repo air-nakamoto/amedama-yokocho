@@ -11,7 +11,7 @@
 <meta property="og:title" content="あめだま横丁">
 <meta property="og:description" content="同じあめ玉を3つ以上そろえて消す、落ちものパズル。クエストで24ステージのお店をめぐろう！">
 <meta property="og:url" content="https://air-nakamoto.github.io/amedama-yokocho/">
-<meta property="og:image" content="https://air-nakamoto.github.io/amedama-yokocho/assets/ogp.png">
+<meta property="og:image" content="https://air-nakamoto.github.io/amedama-yokocho/assets/ogp.png?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="あめだま横丁のロゴと駄菓子屋の看板娘">
@@ -121,8 +121,8 @@ body.attop #top{display:grid}
 .ttl{font:400 clamp(44px,12vw,80px)/1.05 "Mochiy Pop One",sans-serif;color:var(--acc);margin:0;text-shadow:0 4px 0 light-dark(#fff,#2a1220),0 9px 0 #c2185b33;text-wrap:balance}
 .tsub{margin:-4px 0 0;color:var(--sub);font-size:15px;text-wrap:balance}
 .tgirl{display:flex;align-items:flex-end;justify-content:center;gap:4px}
-.tgirl img{width:168px;height:168px;object-fit:contain;transform-origin:50% 95%;animation:idleGirl 2.4s ease-in-out infinite}
-.bub{position:relative;margin:0 0 84px 12px;background:var(--card);border-radius:16px;padding:10px 14px;font-size:14px;line-height:1.5;text-align:left;box-shadow:0 6px 18px -10px #5a1a2a55;width:11.6em;min-height:4.3em;white-space:nowrap}
+.tgirl img{width:clamp(208px,38vw,280px);height:auto;aspect-ratio:1;object-fit:contain;transform-origin:50% 95%;animation:idleGirl 2.4s ease-in-out infinite}
+.bub{position:relative;margin:0 0 120px 12px;background:var(--card);border-radius:16px;padding:10px 14px;font-size:14px;line-height:1.5;text-align:left;box-shadow:0 6px 18px -10px #5a1a2a55;width:11.6em;min-height:4.3em;white-space:nowrap}
 /* 吹き出しの矢印：左の看板娘のほうへ */
 .bub::before{content:"";position:absolute;left:-11px;top:58%;margin-top:-9px;border-style:solid;border-width:9px 12px 9px 0;border-color:#0000 var(--card) #0000 #0000}
 .bub .cur{display:inline-block;width:1px;height:1em;margin-left:2px;vertical-align:-.12em;background:currentColor;opacity:.5}
@@ -149,7 +149,12 @@ body.attop #top{display:grid}
 .tpin .note{margin:10px 0 0}
 .tTheme{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:16px;font-weight:800}
 .tTheme select{font:inherit;min-height:44px;padding:0 10px;color:var(--ink);background:var(--card);border:2px solid currentColor;border-radius:10px}
-@media(max-width:600px){.fl.lo{display:none}.fl{opacity:.45;width:calc(var(--s)*.7);height:calc(var(--s)*.7)}.tgirl img{width:136px;height:136px}.bub{margin-bottom:64px}}
+@media(max-width:600px){.fl.lo{display:none}.fl{opacity:.45;width:calc(var(--s)*.7);height:calc(var(--s)*.7)}}
+@media(max-width:460px){
+  .tgirl{flex-direction:column;align-items:center;gap:6px}
+  .bub{margin:0;min-height:4.3em;text-align:center}
+  :root #top .bub::before{left:50%;top:-8px;margin:0 0 0 -6.5px;transform:rotate(225deg)}
+}
 /* エリアの区切り：おわりはハンコ、はじまりはのれん */
 .areaFx{position:absolute;inset:0;z-index:12;border-radius:22px;overflow:hidden;display:grid;place-items:center;cursor:pointer;color:#fff;text-align:center}
 .areaFx[hidden]{display:none}
