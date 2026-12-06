@@ -156,6 +156,11 @@ body.attop #top{display:grid}
 .areaFx{position:absolute;inset:0;z-index:12;border-radius:22px;overflow:hidden;display:grid;place-items:center;cursor:pointer;color:#fff;text-align:center}
 .areaFx[hidden]{display:none}
 .areaFx.clr{background:#2a0f1ad9;animation:fadeIn .25s both}
+.areaReward{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:8px;width:min(94%,500px)}
+.areaReward img{display:block;width:100%;height:clamp(115px,37vw,235px);object-fit:contain;image-rendering:pixelated}
+.areaReward .acT{font-size:clamp(17px,4vw,30px);margin-bottom:12px}
+.areaRewardLine{margin:10px 0 0;font-size:clamp(12px,2.8vw,15px);font-weight:800;color:#ffe8be}
+
 @keyframes fadeIn{from{opacity:0}}
 .acT{font:400 clamp(24px,5vw,40px)/1.2 "Mochiy Pop One",sans-serif;margin:0 0 18px;text-shadow:0 3px 0 #c2184d}
 .hanko.big{width:124px;height:124px;font-size:66px;border-width:6px;background:#fff6ee;opacity:0}
@@ -1256,6 +1261,7 @@ const AREA_FX=[
  {stamp:'商',noren:'#4b3aa8',line:'古いものだって大事にしているよ。どんなお店かな？'},
  {stamp:'夜',noren:'#4d4752',line:'真夜中の横丁まで来たよ。でもなんでだろう、ものすごくやな予感'},
  {stamp:'工',noren:'#7a1630',line:'やっとここまできたね。おめめしばしば！　でも、かかってきなさい！'}];
+const AREA_REWARDS=['mascot-welcome','mascot-ending-laugh','mascot-ending-yummy','mascot-ending-burst','mascot-ending-bliss','mascot-ending-jump'];
 const hanko=(i,cls='')=>`<span class="hanko ${cls}">${AREA_FX[i].stamp}</span>`;
 let fxSeq=0,skipFx=null;
 // ms待つ。演出の画面を押すか、Enter・スペースで飛ばせる
@@ -1264,7 +1270,15 @@ function resetFx(){fxSeq++;busy=false;if(skipFx)skipFx();const ov=$('areaFx');ov
 async function areaClear(lv,st=0){
   // 演出のあいだは盤面・トップへ・はじめからはしる を受け付けない
   const seq=fxSeq,ai=(lv-1)>>2,ov=$('areaFx');busy=true;
-  ov.className='areaFx clr';ov.innerHTML=`<div><p class="acT">${AREAS[ai][0]}<br>クリア！</p>${hanko(ai,'big')}${st?starsHTML(st,T_HIT+T_HK2ST):''}</div>`;clog(ov,stageLines(st),.25,.08);ov.hidden=false;duck(true);
+  ov.className='areaFx clr';
+  ov.innerHTML=`<div class="areaReward">
+    <img src="./assets/${AREA_REWARDS[ai]}.webp" alt="${lv===20?'ほっとして笑う看板娘':'クリアを喜ぶ看板娘'}">
+    <div><p class="acT">${AREAS[ai][0]}<br>クリア！</p>
+      ${hanko(ai,'big')}${st?starsHTML(st,T_HIT+T_HK2ST):''}
+      ${lv===20?'<p class="areaRewardLine">はぁ〜、抜けられた！</p>':''}
+    </div>
+  </div>`;
+  clog(ov,stageLines(st),.25,.08);ov.hidden=false;duck(true);
   // ハンコは先に動き出し、当たった瞬間に「トンッ」
   await wait(T_HKGO*1000);if(seq!==fxSeq)return false;ov.querySelector('.hanko').classList.add('on');
   await wait((T_HIT-T_HKGO)*1000);if(seq!==fxSeq)return false;
