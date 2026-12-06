@@ -4,6 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>あめだま横丁</title>
+<meta name="description" content="同じあめ玉を3つ以上そろえて消す、落ちものパズル。クエストで24ステージのお店をめぐろう！">
+<link rel="icon" type="image/png" sizes="64x64" href="./assets/favicon.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:title" content="あめだま横丁">
+<meta property="og:description" content="同じあめ玉を3つ以上そろえて消す、落ちものパズル。クエストで24ステージのお店をめぐろう！">
+<meta property="og:url" content="https://air-nakamoto.github.io/amedama-yokocho/">
+<meta property="og:image" content="https://air-nakamoto.github.io/amedama-yokocho/assets/ogp.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="あめだま横丁のロゴと駄菓子屋の看板娘">
+<meta name="twitter:card" content="summary_large_image">
+<script>
+try {
+  const theme = localStorage.getItem('amedama-theme');
+  if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+} catch (e) {}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Kaisei+Decol:wght@700&family=Kiwi+Maru:wght@500;700&family=Mochiy+Pop+One&family=M+PLUS+Rounded+1c:wght@500;800&family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
@@ -129,6 +147,8 @@ body.attop #top{display:grid}
 .tpin h2{font:400 24px/1.2 "Mochiy Pop One",sans-serif;margin:0 0 14px;color:var(--acc)}
 #tpX{margin-top:16px;width:100%}
 .tpin .note{margin:10px 0 0}
+.tTheme{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:16px;font-weight:800}
+.tTheme select{font:inherit;min-height:44px;padding:0 10px;color:var(--ink);background:var(--card);border:2px solid currentColor;border-radius:10px}
 @media(max-width:600px){.fl.lo{display:none}.fl{opacity:.45;width:calc(var(--s)*.7);height:calc(var(--s)*.7)}.tgirl img{width:136px;height:136px}.bub{margin-bottom:64px}}
 /* エリアの区切り：おわりはハンコ、はじまりはのれん */
 .areaFx{position:absolute;inset:0;z-index:12;border-radius:22px;overflow:hidden;display:grid;place-items:center;cursor:pointer;color:#fff;text-align:center}
@@ -1051,7 +1071,14 @@ $('tpX').onclick=()=>{closePanel();$('tQuest').focus()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('tPanel').hidden){closePanel();$('tQuest').focus()}});
 $('tHow').onclick=()=>{const d=document.createElement('div');d.className='rules';d.append(document.querySelector('.rules ul').cloneNode(true));openPanel('あそびかた',d)};
 $('tSet').onclick=()=>{const d=document.createElement('div');
-  d.innerHTML='<div class="btns"><button id="tBgm" class="ghost"></button><button id="tSe" class="ghost"></button></div><p class="note">音は最初に画面に触れたときから鳴ります。</p>';
+  d.innerHTML='<div class="btns"><button id="tBgm" class="ghost"></button><button id="tSe" class="ghost"></button></div><p class="note">音は最初に画面に触れたときから鳴ります。</p><label class="tTheme">ゲームの配色 <select id="tTheme"><option value="system">端末に合わせる</option><option value="light">ライト</option><option value="dark">ダーク</option></select></label>';
+  const theme=d.querySelector('#tTheme'),root=document.documentElement;
+  theme.value=root.dataset.theme||'system';
+  theme.onchange=()=>{
+    if(theme.value==='system')delete root.dataset.theme;
+    else root.dataset.theme=theme.value;
+    try{localStorage.setItem('amedama-theme',theme.value)}catch(e){}
+  };
   openPanel('せってい',d);d.querySelector('#tBgm').onclick=()=>$('bgmB').click();d.querySelector('#tSe').onclick=()=>$('seB').click();syncAudioBtns()};
 $('tImg').src=document.querySelector('.mascot img').src;
 // ===== トップ画面の看板娘のセリフ（トップ画面だけ。ゲーム中のセリフは別に作る予定） =====
@@ -1229,13 +1256,14 @@ setSkin('ame');setTrack('title');
 .wrap .card{background:var(--card);border:3px solid #3b1b22;box-shadow:0 5px 0 #3b1b22}
 .wrap button{border:3px solid #3b1b22;border-radius:16px;box-shadow:inset 0 -5px 0 #d81f6a,0 4px 0 #3b1b22;background:#ff3d8a}
 .wrap button.ghost{background:#fff;color:#3b1b22;box-shadow:inset 0 -5px 0 #f3e3cc,0 4px 0 #3b1b22}
-.wrap .sg{background:#fff;border-width:2px;box-shadow:0 3px 0 #3b1b22}.wrap .sg[aria-pressed=true]{background:#ff3d8a}
+.wrap .sg{background:#fff;color:#3b1b22;border-width:2px;box-shadow:0 3px 0 #3b1b22}
+.wrap .sg[aria-pressed=true]{background:#ff8ab8}
 .trayout{box-shadow:0 0 0 3px #3b1b22,0 8px 0 #3b1b22}
 .bar{background:#f1e2c6;box-shadow:inset 0 0 0 2px #3b1b22}.bar i{background:linear-gradient(90deg,#ffc43d,#ff3d8a)}
 .mascot b,.stg b{color:#d81f6a}
 /* ゲーム画面：きなこの地、少し暗いカード（2026-12-06） */
 :root{--bg:light-dark(#dcc59c,#2a1220);--card:light-dark(#f5e9d2,#3a1a2b)}
-@media (prefers-color-scheme:light){:root:not([data-area=chill]):not([data-area=final]) body{background-image:radial-gradient(#9a744a26 1.2px,transparent 1.6px);background-size:14px 14px}}
+:root:not([data-area=chill]):not([data-area=final]) body{background-image:radial-gradient(light-dark(#9a744a26,transparent) 1.2px,transparent 1.6px);background-size:14px 14px}
 .wrap .bar{background:#eadbbd}
 /* 看板娘：名前の字をなくし、セリフを大きく。動き（ふだん・しゃべる・よろこぶ・おどろく・あせる・しょんぼり・ほっこり） */
 .mascot{position:relative}
