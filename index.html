@@ -1166,15 +1166,17 @@ function gDraw(key,list){let b=gBags[key];if(!b||!b.length){b=talkShuffle(list.s
 function gEmote(mood,emo){const w=$('gW');if(!w)return;w.classList.remove('talk','joy','wow','nerv','sad','calm','angry','rage');void w.offsetWidth;
   if(mood&&mood!=='talk')w.classList.add(mood);const e=$('gEmo');if(emo){e.textContent=emo;e.classList.toggle('angry',mood==='angry'||mood==='rage');e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1800)}}
 // key：場面、prio：大きいほど優先（クリア・失敗4、ステージ3、手数2、連鎖など1、放置0）
-function girlSay(key,{prio=1,text=null,mood:mo=null,emo:em=null}={}){
+function girlSay(key,{prio=1,text=null,mood:mo=null,emo:em=null,instant=false}={}){
   const now=Date.now();if(now<gBusyTill&&prio<gPrio)return;
   const d=GL.act[key];let t=text;
   if(!t&&d)t=gDraw(key,d.lines);
   if(!t)return;const seq=++gSeq,p=$('gLine');gPrio=prio;
   const mood=mo||(d&&d.mood)||'talk',emo=em||(d&&d.emo);gEmote(mood,emo);const w=$('gW');
-  if(!['sad','angry','rage'].includes(mood))setTimeout(()=>{if(seq===gSeq&&!w.classList.contains('sad'))w.classList.add('talk')},mood==='talk'?0:900);
+  if(!instant&&!['sad','angry','rage'].includes(mood))setTimeout(()=>{if(seq===gSeq&&!w.classList.contains('sad'))w.classList.add('talk')},mood==='talk'?0:900);
   p.style.fontSize='';p.textContent=t;{let fs=14;const lh=()=>parseFloat(getComputedStyle(p).lineHeight);while(fs>12&&p.scrollHeight>lh()*3+2){fs-=.5;p.style.fontSize=fs+'px'}} // 3行に収まらないときだけ字を小さく
-  const chars=[...t];let i=0;p.textContent='';gBusyTill=now+chars.length*75+2500;
+  const chars=[...t];gBusyTill=now+(instant?0:chars.length*75)+2500;
+  if(instant)return;
+  let i=0;p.textContent='';
   (function tick(){if(seq!==gSeq)return;i++;p.textContent=chars.slice(0,i).join('');if(i<chars.length)setTimeout(tick,75);else w.classList.remove('talk')})();
 }
 let gSeen={};
@@ -1188,9 +1190,15 @@ function girlFire(type){girlSay('fire',{prio:1,text:gDraw('fire'+type,GL.act.fir
 // 強化カード：共通のセリフと、選んだカードの補足をまぜる
 function girlCard(cd,c){const tip=(GL.cardTip[cd.id]||'').replace('{c}',typeof c==='number'?CNAME[c]:'');
   girlSay('card',{prio:4,text:gDraw('card'+cd.id+(c??''),GL.act.card.lines.concat(tip?[tip]:[]))})}
-// 前のセリフが終わってから言う（カードのあとのステージのセリフなど）
-function girlReset(){gPrio=0;gBusyTill=0}
-function girlAfter(fn){const w=gBusyTill-Date.now();if(w>0)setTimeout(fn,w);else fn()}
+// 新しい盤面の描画と同時に、直前のセリフを切り替える。
+function girlStage(){
+  gBusyTill=0;
+  $('gEmo').classList.remove('on');
+  if(mode==='quest'){
+    const [mood,emo]=GL.stageMood[level]||[];
+    girlSay('stage',{prio:3,text:GL.stage[level-1],mood,emo,instant:true});
+  }else girlSay('endless',{prio:3,instant:true});
+}
 let gIdleT=0;function gIdle(){clearTimeout(gIdleT);gIdleT=setTimeout(()=>{if(!finished&&!busy&&!document.body.classList.contains('attop'))girlSay('idle',{prio:0});gIdle()},25000)}
 function newRun(){resetFx();run={perks:{},colorMul:[1,1,1,1,1,1],carry:0,stars:0,sBank:0,m0:20,tot:{score:0,used:0,chain:1,made:0,clr:0}};T=6;level=1;$('dC').innerHTML='';enterLevel()}
 function syncPerks(){
@@ -1222,7 +1230,7 @@ function start(){
   for(let i=0;i<2*P('wrapStart');i++){const p=free();if(p)p.sp=Math.random()<.5?'h':'v'}
   for(let i=0;i<P('chocoStart');i++){const p=free();if(p){p.t='b';p.sp=null}}
   run.carry=0;stat={chain:1,made:0,fired:0,clr:0};draw();hud();syncPerks();armHint();gIdle();
-  setTimeout(()=>girlAfter(()=>{if(finished)return;if(mode==='quest'){const t=GL.stage[level-1],sm=GL.stageMood[level]||[];girlSay('stage',{prio:3,text:t,mood:sm[0],emo:sm[1]})}else girlSay('endless',{prio:3})}),mode==='quest'&&level%4===1?1400:300);
+  girlStage();
 }
 // 入力：スワイプまたはタップ2回
 let down=null;
